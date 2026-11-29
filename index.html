@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en" id="site-finder-boot">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Screen land for sale in Thailand for high-traffic gas and service station development. Map, scores, competition and filters — a site-selection tool, not just a property search." />
+  <!-- Tells the app this page is the static GitHub Pages shell, so server-only checks stay off without calling /api. -->
+  <meta name="site-finder-static" content="1" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect rx='12' width='64' height='64' fill='%230e7c66'/><path fill='white' d='M18 44V20h8l8 12V20h6v24h-8l-8-12v12z'/></svg>" />
+  <title>Thailand Gas Station Site Finder</title>
+  <style>
+    html, body { margin: 0; height: 100%; background: #0e1216; color: #9aa8b5; font-family: "IBM Plex Sans", "Segoe UI", sans-serif; }
+    #boot-msg { padding: 28px 20px; line-height: 1.5; }
+    a { color: #1aa88a; }
+  </style>
+  <script>
+    (function () {
+      var href = String(location.href).split("#")[0].split("?")[0];
+      if (!/\/$/.test(href)) href = href.replace(/[^/]*$/, "");
+      var base = document.createElement("base");
+      base.href = href + "docs/";
+      document.head.appendChild(base);
+    })();
+  </script>
+</head>
+<body>
+  <p id="boot-msg">Loading the site finder… <a href="docs/">Open it directly</a> if this page stays blank.</p>
+  <noscript>
+    <p>This page needs JavaScript. <a href="docs/">Open the site finder.</a></p>
+  </noscript>
+  <script>
+    (async function () {
+      var msg = document.getElementById("boot-msg");
+      function showBootError(err) {
+        var note = document.createElement("p");
+        note.id = "boot-msg";
+        note.textContent = "Could not start the site finder (" + (err && err.message ? err.message : err) + "). ";
+        var link = document.createElement("a");
+        link.href = "docs/";
+        link.textContent = "Open the app directly.";
+        note.appendChild(link);
+        if (document.body) document.body.prepend(note);
+      }
+      try {
+        var res = await fetch("index.html");
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        var html = await res.text();
+        if (html.indexOf("site-finder-boot") !== -1) {
+          throw new Error("the boot page loaded itself");
+        }
+        var parsed = new DOMParser().parseFromString(html, "text/html");
+        var savedApi = document.querySelector('meta[name="site-finder-api"]');
+        var savedStatic = document.querySelector('meta[name="site-finder-static"]');
+        var base = document.querySelector("base");
+        Array.prototype.forEach.call(Array.prototype.slice.call(document.head.children), function (node) {
+          if (node !== base) node.remove();
+        });
+        if (base && base.parentNode !== document.head) document.head.appendChild(base);
+        var cssWaits = [];
+        Array.prototype.forEach.call(parsed.head.children, function (node) {
+          if (node.tagName === "BASE" || node.tagName === "SCRIPT") return;
+          var copy = document.importNode(node, true);
+          if (copy.tagName === "LINK" && String(copy.getAttribute("rel") || "").indexOf("stylesheet") !== -1) {
+            cssWaits.push(new Promise(function (resolve) {
+              copy.addEventListener("load", function () { resolve(); });
+              copy.addEventListener("error", function () { resolve(); });
+            }));
+          }
+          document.head.appendChild(copy);
+        });
+        if (savedStatic && !document.querySelector('meta[name="site-finder-static"]')) document.head.appendChild(savedStatic);
+        if (savedApi && !document.querySelector('meta[name="site-finder-api"]')) document.head.appendChild(savedApi);
+        document.documentElement.lang = parsed.documentElement.lang || "en";
+        document.documentElement.removeAttribute("id");
+        var scripts = Array.prototype.slice.call(parsed.body.querySelectorAll("script"));
+        var frag = document.createDocumentFragment();
+        Array.prototype.forEach.call(parsed.body.childNodes, function (node) {
+          if (node.nodeType === 1 && node.tagName === "SCRIPT") return;
+          frag.appendChild(document.importNode(node, true));
+        });
+        document.body.replaceChildren(frag);
+        await Promise.race([
+          Promise.all(cssWaits),
+          new Promise(function (resolve) { setTimeout(resolve, 4000); })
+        ]);
+        for (var i = 0; i < scripts.length; i++) {
+          var old = scripts[i];
+          await new Promise(function (resolve, reject) {
+            var s = document.createElement("script");
+            var src = old.getAttribute("src");
+            if (!src) {
+              s.textContent = old.textContent;
+              document.body.appendChild(s);
+              resolve();
+              return;
+            }
+            s.async = false;
+            s.onload = function () { resolve(); };
+            s.onerror = function () { reject(new Error("Failed to load " + src)); };
+            s.src = src;
+            document.body.appendChild(s);
+          });
+        }
+      } catch (err) {
+        showBootError(err);
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -40,7 +40,7 @@
   <main class="about">
     <h1>About this tool</h1>
     <p>This is a <strong>site-selection and investment-screening</strong> tool for land in Thailand that might suit a high-traffic petrol or service station. It is not a complete property search, and it is not investment, legal or engineering advice. Always verify the title deed (chanote), access rights, zoning and the actual site with a surveyor and the local authorities before you act.</p>
-    <p>The live board is a static GitHub Pages site. Listings are collected by a Python pipeline in this repository, enriched with OpenStreetMap, scored, and written to <code>docs/data/listings.json</code>. A GitHub Action can refresh that file weekly.</p>
+    <p>The public board is a static GitHub Pages site. Listings are enriched with OpenStreetMap, scored, and published as <code>docs/data/listings.json.gz</code> (the page also accepts <code>docs/data/listings.json</code>). Map, scores, filters, the shortlist, compare and CSV export run in the browser. Live Google Maps verification, Gemini grounding, EV charger lookup and MEA Open Data are served by <code>server.js</code>. On the static site those controls are turned off, with a short note. They run when you start the Node server (as in AI Studio) or host that server and point the page at it.</p>
 
     <h2>What is verified, estimated or unavailable</h2>
     <p>Every field carries a badge. Nothing is invented to fill a gap.</p>
