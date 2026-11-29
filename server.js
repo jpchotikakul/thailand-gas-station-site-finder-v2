@@ -85,6 +85,30 @@ const StationBrands = globalThis.StationBrands;
 const app = express();
 app.use(express.json({ limit: "256kb" }));
 
+// Same-origin (AI Studio, `npm start`) needs no CORS. Set CORS_ORIGIN when a
+// static host such as GitHub Pages should call this server. Comma-separated
+// origins, or "*" to echo the request origin. Credentials are not used.
+const CORS_ORIGIN = (process.env.CORS_ORIGIN || "").trim();
+if (CORS_ORIGIN) {
+  const allowedOrigins = new Set(
+    CORS_ORIGIN.split(",").map((item) => item.trim()).filter(Boolean)
+  );
+  app.use((req, res, next) => {
+    if (req.path !== "/health" && !req.path.startsWith("/api/")) return next();
+    const origin = req.headers.origin || "";
+    const allowAny = allowedOrigins.has("*");
+    if (origin && (allowAny || allowedOrigins.has(origin))) {
+      res.setHeader("Access-Control-Allow-Origin", origin);
+      res.setHeader("Vary", "Origin");
+      res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+      res.setHeader("Access-Control-Allow-Headers", "Content-Type, Accept");
+      res.setHeader("Access-Control-Max-Age", "600");
+    }
+    if (req.method === "OPTIONS") return res.sendStatus(204);
+    next();
+  });
+}
+
 const nearbyCache = new Map();
 const groundingCache = new Map();
 const evCache = new Map();

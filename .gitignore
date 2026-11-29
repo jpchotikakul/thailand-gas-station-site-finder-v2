@@ -8,3 +8,4 @@ pipeline/cache/
 *.log
 .idea/
 .vscode/
+node_modules/

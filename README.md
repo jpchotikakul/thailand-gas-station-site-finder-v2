@@ -2,9 +2,9 @@
 
 A **site-selection and investment-screening** tool for land in Thailand that may suit a high-traffic petrol or service station. It is not a complete national property search, and it is not investment, legal or engineering advice.
 
-**Live site:** https://piyaster11.github.io/thailand-gas-station-site-finder/
+**Live site:** https://jpchotikakul.github.io/thailand-gas-station-site-finder-v2/
 
-**Repository:** https://github.com/piyaster11/thailand-gas-station-site-finder
+**Repository:** https://github.com/jpchotikakul/thailand-gas-station-site-finder-v2
 
 Open the [About / methodology](https://piyaster11.github.io/thailand-gas-station-site-finder/about.html) page on the site for the full scoring rules, badge meanings and source audit. A short version is below.
 
@@ -50,13 +50,22 @@ The pipeline identifies itself as `ThailandGasStationSiteFinder/1.0`, follows ro
 
 Cache files under `pipeline/cache/` (raw harvests, Overpass extracts, Nominatim answers) are gitignored. The published file is `docs/data/listings.json`.
 
-To preview the site locally:
+To run it the way AI Studio does (`server.js` serves `docs/` and the live API):
 
 ```bash
-python -m http.server 8080 --directory docs
+npm install
+npm start
 ```
 
-Then open http://127.0.0.1:8080/
+Then open http://127.0.0.1:3000/ . Copy `.env.example` to `.env` and fill in the keys only if you want the Google Maps and MEA checks. Do not commit `.env`.
+
+To preview the GitHub Pages build (static files only, no API):
+
+```bash
+python -m http.server 8080
+```
+
+Then open http://127.0.0.1:8080/ . The repository root page loads the app from `docs/`. Listings come from `docs/data/listings.json` when that file exists, otherwise the browser unpacks `docs/data/listings.json.gz`.
 
 ## Data sources
 
@@ -91,7 +100,20 @@ The published file always states how many listings were actually collected and f
 
 ## GitHub Pages
 
-The site is served from the `docs/` folder on the `main` branch. The workflow `.github/workflows/update-data.yml` can refresh `docs/data/listings.json` every Monday at 09:00 Asia/Bangkok, or on demand. Please keep delays polite on scheduled runs.
+The repository’s Pages setting publishes the **root** of `main`. A root `.nojekyll` file stops Jekyll from rendering this README as the homepage, and `index.html` loads the app in `docs/` at that same URL. No Pages setting has to change for that.
+
+`docs/data/listings.json` is about 38 MB, so the copy that is committed is `docs/data/listings.json.gz` (about 4 MB). The page requests the plain JSON first and, if it is missing, decompresses the `.gz` file in the browser. `server.js` still gunzips it for local and AI Studio runs.
+
+Map, scores, filters, competition from the published OpenStreetMap counts, shortlist, compare and CSV export all work on Pages. These calls need `server.js` and stay disabled on the static site, with a short note instead of a failed request:
+
+- `POST /api/verify-fuel-stations`
+- `POST /api/site-maps-grounding`
+- `POST /api/nearby-ev-chargers`
+- `GET /api/mea-open-data`
+
+To turn those on for visitors, host this repo with Node (`npm start`) somewhere that can store `GEMINI_API_KEY` and `GOOGLE_MAPS_API_KEY`, and use that host as the public URL. It already serves the same `docs/` app and the API on one origin. To keep GitHub Pages as the website and call that host from the browser, set `<meta name="site-finder-api" content="https://your-node-host">` on the page (this overrides the empty default in `docs/js/app.js`) and set `CORS_ORIGIN` on the server to `https://jpchotikakul.github.io`. See `.env.example`. Do not commit either key.
+
+The workflow `.github/workflows/update-data.yml` is still the scheduled refresh. It expects `python -m pipeline.run` to rewrite `docs/data/listings.json`. This checkout has the Node collector (`npm run collect`) and the gzipped dataset, not the `pipeline/` package that workflow calls.
 
 ## Disclaimer
 
