@@ -107,6 +107,7 @@ async function main() {
   const report = {
     ok: sanity.ok,
     written: false,
+    warnings: sanity.warnings,
     failures: sanity.failures,
     previousCount,
     newCount: listings.length,
@@ -116,6 +117,10 @@ async function main() {
     datasetSources: meta.sources,
     generatedAt: new Date().toISOString(),
   };
+
+  for (const warning of sanity.warnings) {
+    console.warn(`WARNING: ${warning.name} failed: ${warning.reason}. Existing listings from this source were kept.`);
+  }
 
   if (!sanity.ok) {
     writeReport(report);

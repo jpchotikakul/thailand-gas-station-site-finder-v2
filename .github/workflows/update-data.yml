@@ -41,6 +41,9 @@ jobs:
       # Public HTML collectors only. GOOGLE_MAPS_API_KEY and GEMINI_API_KEY are
       # optional Express-server secrets and are not read here. The job does not
       # fail when those secrets are absent.
+      # A source that fails or returns nothing keeps its previous listings and
+      # is reported as a warning. The job fails only when the merged count
+      # drops below 50% of the previous file.
       - name: Collect listings
         run: bun run collect
 

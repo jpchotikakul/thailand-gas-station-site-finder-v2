@@ -4,8 +4,10 @@ import {
   buildCompetitorBuckets,
   buildProvinceNormalizer,
   enrichCollectedListing,
+  collectSourceWarning,
   evaluateCollectSanity,
   formatCollectSummary,
+  formatCollectWarningAnnotations,
   mergeAndDeduplicateListings,
   parseAreaFromText,
   parseDotPropertyRentItems,
@@ -169,7 +171,74 @@ test("enrichment, deduplication, and meta recomputation preserve integrity", () 
   assert.equal(meta.listing_types.sale, 1);
 });
 
-test("evaluateCollectSanity rejects an empty source and a count below half", () => {
+test("a failed source keeps its previous listings and does not fail the publish", () => {
+  const existing = [
+    {
+      id: "dotproperty:keep",
+      source: "DotProperty",
+      source_url: "https://www.dotproperty.co.th/en/ads/keep",
+    },
+    {
+      id: "thaihometown:keep",
+      source: "Thaihometown",
+      source_url: "https://www.thaihometown.com/land/1",
+    },
+  ];
+  const incoming = [
+    {
+      id: "thailand-property:new",
+      source: "Thailand-Property",
+      source_url: "https://www.thailand-property.com/ads/new",
+    },
+  ];
+  const merged = mergeAndDeduplicateListings(existing, incoming);
+  assert.equal(merged.added, 1);
+  assert.equal(merged.listings.length, 3);
+  assert.ok(merged.listings.some((row) => row.id === "dotproperty:keep"));
+  assert.ok(merged.listings.some((row) => row.id === "thaihometown:keep"));
+
+  const sources = [
+    { name: "DotProperty Rent", count: 0, error: "blocked by a bot challenge (HTTP 403)" },
+    { name: "Thailand-Property", count: 1 },
+    { name: "Thaihometown", count: 0 },
+  ];
+  const partial = evaluateCollectSanity({
+    previousCount: existing.length,
+    newCount: merged.listings.length,
+    sources,
+  });
+  assert.equal(partial.ok, true);
+  assert.deepEqual(partial.failures, []);
+  assert.deepEqual(partial.warnings.map((warning) => warning.name), ["DotProperty Rent", "Thaihometown"]);
+  assert.equal(partial.warnings[0].reason, "blocked by a bot challenge (HTTP 403)");
+  assert.equal(partial.warnings[1].reason, "returned no listings");
+  assert.equal(collectSourceWarning(sources[1]), null);
+
+  const summary = formatCollectSummary({
+    ok: true,
+    written: true,
+    previousCount: existing.length,
+    newCount: merged.listings.length,
+    added: merged.added,
+    deduplicated: 0,
+    sources,
+    warnings: partial.warnings,
+    failures: [],
+  });
+  assert.match(summary, /\*\*DotProperty Rent\*\*: blocked by a bot challenge \(HTTP 403\)/);
+  assert.match(summary, /\*\*Thaihometown\*\*: returned no listings/);
+  assert.match(summary, /\| Thailand-Property \| 1 \| ok \|/);
+  assert.match(summary, /kept the listings already stored/);
+  assert.match(summary, /was updated/);
+  assert.doesNotMatch(summary, /was not changed/);
+
+  assert.deepEqual(formatCollectWarningAnnotations(partial.warnings), [
+    "::warning::DotProperty Rent failed: blocked by a bot challenge (HTTP 403)",
+    "::warning::Thaihometown failed: returned no listings",
+  ]);
+});
+
+test("evaluateCollectSanity still rejects a merged count below half", () => {
   const healthy = [
     { name: "DotProperty Rent", count: 10 },
     { name: "Thailand-Property", count: 4 },
@@ -188,41 +257,37 @@ test("evaluateCollectSanity rejects an empty source and a count below half", () 
     sources: healthy,
   }).ok, true, "exactly 50% of the previous count is kept");
 
-  const empty = evaluateCollectSanity({
+  const drop = evaluateCollectSanity({
     previousCount: 4409,
-    newCount: 4409,
+    newCount: 2000,
     sources: [
       { name: "DotProperty Rent", count: 0, error: "blocked by a bot challenge (HTTP 403)" },
       { name: "Thailand-Property", count: 4 },
       { name: "Thaihometown", count: 3 },
     ],
   });
-  assert.equal(empty.ok, false);
-  assert.match(empty.failures.join("\n"), /DotProperty Rent/);
-  assert.match(empty.failures.join("\n"), /HTTP 403/);
-
-  const drop = evaluateCollectSanity({
-    previousCount: 4409,
-    newCount: 2000,
-    sources: healthy,
-  });
   assert.equal(drop.ok, false);
+  assert.equal(drop.warnings.length, 1);
+  assert.match(drop.warnings[0].reason, /HTTP 403/);
   assert.match(drop.failures.join("\n"), /below 50%/);
 
   const summary = formatCollectSummary({
     ok: false,
+    written: false,
     previousCount: 4409,
-    newCount: 4409,
+    newCount: 2000,
     added: 0,
     deduplicated: 0,
     sources: [
-      { name: "DotProperty Rent", count: 0, error: "HTTP 403" },
+      { name: "DotProperty Rent", count: 0, error: "blocked by a bot challenge (HTTP 403)" },
       { name: "Thailand-Property", count: 12 },
     ],
-    failures: empty.failures,
+    warnings: drop.warnings,
+    failures: drop.failures,
   });
-  assert.match(summary, /DotProperty Rent/);
+  assert.match(summary, /\*\*DotProperty Rent\*\*: blocked by a bot challenge \(HTTP 403\)/);
   assert.match(summary, /\| Thailand-Property \| 12 \| ok \|/);
+  assert.match(summary, /below 50%/);
   assert.match(summary, /was not changed/);
 });
 

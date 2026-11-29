@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { formatCollectSummary } from "../lib/source-collectors.js";
+import { formatCollectSummary, formatCollectWarningAnnotations } from "../lib/source-collectors.js";
 
 const reportPath = path.resolve(process.argv[2] || "collect-report.json");
 
@@ -24,4 +24,12 @@ if (!fs.existsSync(reportPath)) {
 
 const report = JSON.parse(fs.readFileSync(reportPath, "utf8"));
 publish(report.summary || formatCollectSummary(report));
+const warnings = Array.isArray(report.warnings)
+  ? report.warnings
+  : (report.sources || [])
+      .filter((source) => !(Number(source.count) > 0) || source.error)
+      .map((source) => ({ name: source.name, reason: source.error || "returned no listings" }));
+for (const line of formatCollectWarningAnnotations(warnings)) {
+  process.stdout.write(`${line}\n`);
+}
 if (!report.ok) process.exit(1);
