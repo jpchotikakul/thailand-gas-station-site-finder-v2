@@ -8,3 +8,8 @@ pipeline/cache/
 *.log
 .idea/
 .vscode/
+node_modules/
+docs/data/listings.json
+docs/data/listings.json.tmp
+docs/data/listings.json.gz.tmp
+collect-report.json

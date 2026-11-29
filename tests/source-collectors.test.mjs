@@ -4,6 +4,8 @@ import {
   buildCompetitorBuckets,
   buildProvinceNormalizer,
   enrichCollectedListing,
+  evaluateCollectSanity,
+  formatCollectSummary,
   mergeAndDeduplicateListings,
   parseAreaFromText,
   parseDotPropertyRentItems,
@@ -165,6 +167,63 @@ test("enrichment, deduplication, and meta recomputation preserve integrity", () 
   assert.equal(meta.listings_count, 2);
   assert.equal(meta.listing_types.lease, 1);
   assert.equal(meta.listing_types.sale, 1);
+});
+
+test("evaluateCollectSanity rejects an empty source and a count below half", () => {
+  const healthy = [
+    { name: "DotProperty Rent", count: 10 },
+    { name: "Thailand-Property", count: 4 },
+    { name: "Thaihometown", count: 3 },
+  ];
+
+  assert.equal(evaluateCollectSanity({
+    previousCount: 4409,
+    newCount: 4410,
+    sources: healthy,
+  }).ok, true);
+
+  assert.equal(evaluateCollectSanity({
+    previousCount: 10,
+    newCount: 5,
+    sources: healthy,
+  }).ok, true, "exactly 50% of the previous count is kept");
+
+  const empty = evaluateCollectSanity({
+    previousCount: 4409,
+    newCount: 4409,
+    sources: [
+      { name: "DotProperty Rent", count: 0, error: "blocked by a bot challenge (HTTP 403)" },
+      { name: "Thailand-Property", count: 4 },
+      { name: "Thaihometown", count: 3 },
+    ],
+  });
+  assert.equal(empty.ok, false);
+  assert.match(empty.failures.join("\n"), /DotProperty Rent/);
+  assert.match(empty.failures.join("\n"), /HTTP 403/);
+
+  const drop = evaluateCollectSanity({
+    previousCount: 4409,
+    newCount: 2000,
+    sources: healthy,
+  });
+  assert.equal(drop.ok, false);
+  assert.match(drop.failures.join("\n"), /below 50%/);
+
+  const summary = formatCollectSummary({
+    ok: false,
+    previousCount: 4409,
+    newCount: 4409,
+    added: 0,
+    deduplicated: 0,
+    sources: [
+      { name: "DotProperty Rent", count: 0, error: "HTTP 403" },
+      { name: "Thailand-Property", count: 12 },
+    ],
+    failures: empty.failures,
+  });
+  assert.match(summary, /DotProperty Rent/);
+  assert.match(summary, /\| Thailand-Property \| 12 \| ok \|/);
+  assert.match(summary, /was not changed/);
 });
 
 test("Thailand-Property transit suffixes strip cleanly and normalize to Bangkok", () => {
