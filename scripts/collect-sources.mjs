@@ -14,6 +14,7 @@ import {
   mergeAndDeduplicateListings,
   recomputeMeta,
 } from "../lib/source-collectors.js";
+import { collectKrungthaiNpa, collectSamNpa } from "../lib/npa-collectors.js";
 
 const StationCatalog = globalThis.StationCatalog;
 
@@ -35,6 +36,14 @@ const SOURCE_RUNS = [
   {
     name: "Thaihometown",
     run: () => collectThaihometown({ maxPages: 2, maxDetails: 30, delayMs: 400 }),
+  },
+  {
+    name: "Krungthai NPA",
+    run: () => collectKrungthaiNpa({ delayMs: 1100, rowsPerPage: 50, maxPages: 30 }),
+  },
+  {
+    name: "SAM NPA",
+    run: () => collectSamNpa({ delayMs: 1100, limit: 100, maxPages: 20 }),
   },
 ];
 
@@ -96,6 +105,8 @@ async function main() {
     DotProperty: "Public land-for-sale and land-for-rent pages (schema.org ItemList with seller pins).",
     "Thailand-Property": "Public land-for-sale and land-for-rent listings (Product JSON-LD + GPS coordinates).",
     Thaihometown: "Public Thai-language land listings with area, price, and Google Maps coordinates.",
+    "Krungthai NPA": "Public Krungthai NPA search for vacant, agricultural, industrial, and development land (searchAll JSON, with the property detail link).",
+    "SAM NPA": "Public SAM NPA search form for vacant land and petrol stations (list plus map layout).",
   };
 
   const sanity = evaluateCollectSanity({
