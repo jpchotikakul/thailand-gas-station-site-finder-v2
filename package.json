@@ -1,0 +1,18 @@
+{
+  "name": "thailand-gas-station-site-finder",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "PORT=3000 node server.js",
+    "start": "node server.js",
+    "build": "node -e \"import('node:fs').then(async fs => { const zlib = await import('node:zlib'); if (!fs.existsSync('docs/data/listings.json') && fs.existsSync('docs/data/listings.json.gz')) { fs.writeFileSync('docs/data/listings.json', zlib.gunzipSync(fs.readFileSync('docs/data/listings.json.gz'))); } if (!fs.existsSync('docs/index.html') || (!fs.existsSync('docs/data/listings.json') && !fs.existsSync('docs/data/listings.json.gz'))) process.exit(1); console.log('Build check passed'); })\"",
+    "collect": "node scripts/collect-sources.mjs",
+    "lint": "node --check server.js && node --check lib/google-station-matcher.js && node --check lib/source-collectors.js && node --check scripts/collect-sources.mjs && node --check docs/js/score.js && node --check docs/js/brands.js && node --check docs/js/stations.js && node --check docs/js/listing-helpers.js && node --check docs/js/app.js",
+    "test": "node --test tests/brands.test.mjs tests/stations.test.mjs tests/google-station-matcher.test.mjs tests/listing-helpers.test.mjs tests/score.test.mjs tests/source-collectors.test.mjs"
+  },
+  "dependencies": {
+    "@google/genai": "^3.6.1",
+    "express": "^4.21.2"
+  }
+}

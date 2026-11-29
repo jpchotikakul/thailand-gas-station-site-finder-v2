@@ -1,0 +1,8 @@
+{
+  "name": "Thailand Gas Station Site Finder",
+  "description": "Screen land for sale in Thailand for high-traffic gas and service station development. Map, scores, competition and filters — a site-selection tool, not just a property search.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
