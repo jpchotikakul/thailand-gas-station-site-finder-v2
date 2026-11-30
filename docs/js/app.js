@@ -1015,6 +1015,7 @@
         rec.area_display || (val(rec.area_rai) != null ? fmtNum(val(rec.area_rai), 2) + " rai" : null),
         val(rec.price_thb) != null ? fmtMoney(val(rec.price_thb)) : null,
         val(rec.lease_price_thb) != null ? fmtMoney(val(rec.lease_price_thb)) + leaseUnit : null,
+        isFacebookListing(rec) && rec.post_date ? (lang === "th" ? "โพสต์ " : "Posted ") + rec.post_date : null,
       ].filter(Boolean).join(" · ");
       return `<article class="card ${rec.id === selectedId ? "active" : ""}" data-id="${escapeAttr(rec.id)}">
         <div class="thumb" ${thumb}></div>
@@ -1045,6 +1046,39 @@
   function kv(label, field, formatter) {
     const v = normalizeField(field);
     return `<div class="item"><div class="k">${escapeHtml(label)} ${badge(v)}</div><div class="v">${fieldValue(v, formatter)}</div></div>`;
+  }
+
+  /* Facebook group listings: a manual, read-only snapshot (docs/data/facebook-listings.json). */
+  function isFacebookListing(rec) {
+    return rec?.source === "Facebook group" || rec?.source_id === "facebook-group";
+  }
+  function facebookPostHtml(rec) {
+    if (!isFacebookListing(rec)) return "";
+    const th = lang === "th";
+    const pinned = rec.coordinates?.value?.lat != null;
+    const reposts = Array.isArray(rec.repost_urls) ? rec.repost_urls : [];
+    const dateLine = [
+      rec.post_date ? `${th ? "โพสต์ล่าสุด" : "Posted"} ${escapeHtml(rec.post_date)}` : (th ? "ไม่มีวันที่โพสต์" : "Post date: Data not available"),
+      rec.first_seen_date && rec.first_seen_date !== rec.post_date ? `${th ? "พบครั้งแรก" : "first seen"} ${escapeHtml(rec.first_seen_date)}` : "",
+      reposts.length ? `${reposts.length} ${th ? "โพสต์ซ้ำ" : reposts.length === 1 ? "repost" : "reposts"}` : "",
+      rec.deal_type === "takeover" ? (th ? "เซ้งกิจการ/โครงสร้าง" : "takeover (เซ้ง)") : "",
+    ].filter(Boolean).join(" · ");
+    const locLine = pinned
+      ? `${badge("estimated", rec.coordinates?.note)} ${th ? "ตำแหน่งโดยประมาณ: จุดกึ่งกลางอำเภอ/ตำบลที่ระบุในโพสต์ ไม่ใช่ตำแหน่งแปลง" : "Approximate location: centroid of the district or subdistrict named in the post, not the parcel."}`
+      : `${badge("unavailable", rec.coordinates?.note)} ${escapeHtml(rec.coordinates?.note || (th ? "ไม่มีพิกัด" : "No map pin."))}`;
+    const history = (rec.price_history || []).length > 1 && new Set(rec.price_history.map((h) => h.text)).size > 1
+      ? `<div>${th ? "ราคาในโพสต์ต่าง ๆ" : "Price across posts"}: ${rec.price_history.map((h) => `${escapeHtml(h.date || "")} ${escapeHtml(h.text || "")}`).join(" → ")}</div>`
+      : "";
+    const repostList = reposts.length
+      ? `<details><summary>${th ? "ลิงก์โพสต์ซ้ำ" : "Other copies of this post"}</summary>${reposts.map((u) => `<a href="${escapeAttr(u)}" target="_blank" rel="noopener noreferrer">${escapeHtml(u)}</a>`).join("<br>")}</details>`
+      : "";
+    return `<div class="fb-post-note muted">
+      <div><strong>${th ? "โพสต์ในกลุ่ม Facebook" : "Facebook group post"}</strong>${dateLine ? " · " + dateLine : ""}</div>
+      <div>${locLine}</div>
+      ${history}
+      <div>${th ? "ข้อมูลจากผู้โพสต์ ยังไม่ได้ตรวจสอบ ไม่เก็บชื่อ เบอร์โทร LINE หรือรูปภาพ" : "Seller claims, not checked. Names, phone numbers, LINE IDs and photos are not stored."}</div>
+      ${repostList}
+    </div>`;
   }
 
   function renderDetail(rec) {
@@ -1127,11 +1161,11 @@
           <h2>${escapeHtml(rec.title)}</h2>
           <div class="score-badge ${sc.band || "low"}">${sc.overall != null ? fmtNum(sc.overall, 1) : "–"}</div>
         </div>
-        <div class="detail-loc">${txBadge}${escapeHtml(loc || rec.address_text || "")} · ${escapeHtml(rec.source || "")}</div>
+        <div class="detail-loc">${txBadge}${escapeHtml(loc || rec.address_text || "")} · ${escapeHtml(rec.source || "")}</div>${facebookPostHtml(rec)}
         <div class="completeness"><span>Data completeness</span><div class="track"><span style="width:${Math.round((sc.completeness || 0) * 100)}%"></span></div><span>${Math.round((sc.completeness || 0) * 100)}%</span></div>
         <div class="actions">
           <button type="button" class="text-btn ${shortlist.has(rec.id) ? "primary" : ""}" id="detail-star">${shortlist.has(rec.id) ? "★ In shortlist" : "☆ Add to shortlist"}</button>
-          <a class="text-btn primary" href="${escapeAttr(rec.source_url)}" target="_blank" rel="noopener">Open original listing</a>
+          <a class="text-btn primary" href="${escapeAttr(rec.source_url)}" target="_blank" rel="noopener">${isFacebookListing(rec) ? (lang === "th" ? "ดูโพสต์บน Facebook" : "View post on Facebook") : "Open original listing"}</a>
           ${c ? `<a class="text-btn" href="https://www.google.com/maps?q=${c.lat},${c.lon}" target="_blank" rel="noopener">Google Maps</a>` : ""}
         </div>
         ${rec.pin_quality?.suspect ? `<div class="pin-warning"><strong>${badge("suspect")}</strong> ${escapeHtml((rec.coordinates && rec.coordinates.suspect_reason) || (rec.pin_quality.reasons || []).join(" ") || (lang === "th" ? "หมุดนี้อยู่บนหรือใกลถนนหรือทางแยกใน OpenStreetMap อาจเป็นหมุดที่ผู้ขายปักบนถนน ไม่ใช่จุดศูนย์กลางแปลง" : "This pin sits on or next to an OpenStreetMap road or junction, so it may be a seller pin on the carriageway rather than the parcel. Road distances and nearby counts are shown with reduced confidence."))}</div>` : ""}

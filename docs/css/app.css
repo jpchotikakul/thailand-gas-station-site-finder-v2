@@ -727,3 +727,8 @@ input[type="range"] { accent-color: var(--accent); width: 100%; }
   .brand-text p { display: none; }
   .kv { grid-template-columns: 1fr; }
 }
+
+/* Facebook group snapshot listings */
+.fb-post-note { border-left: 3px solid var(--estimated); padding: 8px 10px; margin: 8px 0 12px; background: rgba(211,162,74,.08); border-radius: 0 8px 8px 0; font-size: 12.5px; line-height: 1.5; }
+.fb-post-note details { margin-top: 4px; }
+.fb-post-note a { word-break: break-all; }
