@@ -66,7 +66,7 @@
             <label for="f-listing-type" data-i18n="listing_type">Listing type</label>
             <select id="f-listing-type">
               <option value="" data-i18n="lt_all">All (Sale &amp; Lease)</option>
-              <option value="sale" data-i18n="lt_sale">For sale</option>
+              <option value="sale" selected data-i18n="lt_sale">For sale</option>
               <option value="lease" data-i18n="lt_lease">For lease</option>
               <option value="both" data-i18n="lt_both">Sale &amp; lease</option>
             </select>
@@ -82,9 +82,14 @@
           <div class="field">
             <label data-i18n="area_rai">Land area (rai)</label>
             <div class="range-row">
-              <input type="number" id="f-area-min" min="0" step="0.25" placeholder="Min" />
+              <input type="number" id="f-area-min" min="0" step="0.25" value="1" placeholder="Min" />
               <input type="number" id="f-area-max" min="0" step="0.25" placeholder="Max" />
             </div>
+            <select id="f-area-mode" style="margin-top:6px">
+              <option value="hide" selected data-i18n="area_hide_unknown">At least the minimum (hide unknown area)</option>
+              <option value="include-unknown" data-i18n="area_include_unknown">Include unknown area</option>
+              <option value="all" data-i18n="area_show_all">Show all areas</option>
+            </select>
           </div>
           <div class="field">
             <label data-i18n="price">Asking price (THB)</label>
@@ -150,9 +155,15 @@
             </div>
           </div>
           <div class="field">
-            <label for="f-source" data-i18n="source">Data source</label>
-            <select id="f-source"><option value="">All</option></select>
+            <label data-i18n="source">Data source</label>
+            <div class="chip-row" id="f-source-actions">
+              <button type="button" class="chip" id="f-source-all" data-i18n="source_all">All</button>
+              <button type="button" class="chip" id="f-source-none" data-i18n="source_none">None</button>
+            </div>
+            <div class="chip-row" id="f-source" role="group" aria-label="Data source"></div>
           </div>
+          <label class="check"><input type="checkbox" id="f-hide-flagged" /> <span data-i18n="hide_flagged">Hide flagged</span></label>
+          <div class="chip-row" id="f-flags" role="group" aria-label="Deal-breaker flags"></div>
           <label class="check"><input type="checkbox" id="f-photos" /> <span data-i18n="has_photos">Has photos</span></label>
           <label class="check"><input type="checkbox" id="f-verified" /> <span data-i18n="verified_only">Listing pin &amp; verified price only</span></label>
           <label class="check"><input type="checkbox" id="f-shortlist" /> <span data-i18n="shortlist_only">Shortlist only</span></label>

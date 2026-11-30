@@ -14,6 +14,9 @@ import {
   mergeAndDeduplicateListings,
   recomputeMeta,
 } from "../lib/source-collectors.js";
+import { repairDataset, stampQualityFlags } from "../lib/listing-quality.js";
+import { geocodeMissingListings, loadGeocodeCache, saveGeocodeCache } from "../lib/geocode-listings.js";
+import { enrichUnenrichedIncrementally } from "../lib/osm-overpass.js";
 import { collectKrungthaiNpa, collectSamNpa } from "../lib/npa-collectors.js";
 import { FACEBOOK_SOURCE, buildFacebookListings, withoutFacebookListings } from "../lib/facebook-listings.js";
 
@@ -128,12 +131,37 @@ async function main() {
   });
   console.log(`${FACEBOOK_SOURCE} (manual snapshot): ${facebookListings.length}${facebook.error ? ` (${facebook.error})` : ""}`);
 
-  const { listings, added, deduplicated, droppedOutsideThailand, droppedCoordinateReasons } = mergeAndDeduplicateListings(
+  const merged = mergeAndDeduplicateListings(
     // Keep last run's Facebook rows if the snapshot file is missing or broken.
     facebook.snapshot ? withoutFacebookListings(existingListings) : existingListings,
     [...enriched, ...facebookListings],
   );
+  const repaired = repairDataset(merged.listings);
+  const listings = repaired.listings;
+  const added = merged.added;
+  const deduplicated = merged.deduplicated + repaired.rowsRemoved;
+  const droppedOutsideThailand = merged.droppedOutsideThailand;
+  const droppedCoordinateReasons = merged.droppedCoordinateReasons;
+  let geocoded = 0;
+  try {
+    const cachePath = path.join(ROOT, "pipeline", "cache", "nominatim.json");
+    const cache = loadGeocodeCache(cachePath);
+    const geo = await geocodeMissingListings(listings, { cache, delayMs: 1100, maxQueries: 40 });
+    saveGeocodeCache(cachePath, geo.cache);
+    geocoded = geo.geocoded;
+    if (geocoded) console.log(`Geocoded ${geocoded} listing(s) from district and province (${geo.queries} Nominatim queries).`);
+  } catch (err) {
+    console.warn(`Geocoding skipped: ${err.message}`);
+  }
+  try {
+    const osm = await enrichUnenrichedIncrementally(listings, { maxListings: 8, delayMs: 2000 });
+    if (osm.error) console.warn(`OSM enrichment stopped after ${osm.enriched} listing(s): ${osm.error}`);
+    else if (osm.enriched) console.log(`OSM enrichment added ${osm.enriched} listing(s); ${osm.remaining} still unenriched.`);
+  } catch (err) {
+    console.warn(`OSM enrichment skipped: ${err.message}`);
+  }
   const meta = recomputeMeta(existingMeta, listings);
+  meta.quality_flags = stampQualityFlags(listings);
   meta.source_notes = {
     ...(meta.source_notes || {}),
     DotProperty: "Public land-for-sale and land-for-rent pages (schema.org ItemList with seller pins).",

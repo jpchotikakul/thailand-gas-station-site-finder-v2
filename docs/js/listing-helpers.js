@@ -59,10 +59,81 @@
     return "For sale";
   }
 
+  const QUALITY_FLAGS = [
+    { id: "lease_only", en: "Lease only", th: "ให้เช่าอย่างเดียว" },
+    { id: "under_1_rai", en: "Under 1 rai", th: "น้อยกว่า 1 ไร่" },
+    { id: "no_gps", en: "No GPS", th: "ไม่มีพิกัด" },
+    { id: "no_asking_price", en: "No asking price", th: "ไม่มีราคา" },
+    { id: "unit_or_price_error", en: "Likely unit or price error", th: "หน่วยหรือราคาอาจผิด" },
+    { id: "stale", en: "Stale (over 1 year)", th: "เก่ากว่า 1 ปี" },
+    { id: "likely_duplicate", en: "Likely duplicate", th: "น่าจะซ้ำ" },
+  ];
+
+  function fieldValue(field) {
+    if (field == null) return null;
+    if (typeof field === "object" && "value" in field) return field.value;
+    return null;
+  }
+
+  function qualityFlags(rec, now = Date.now()) {
+    const flags = [];
+    const type = listingTypeOf(rec);
+    if (type === "lease") flags.push("lease_only");
+    const area = fieldValue(rec?.area_rai);
+    if (area != null && Number(area) < 1) flags.push("under_1_rai");
+    const coords = fieldValue(rec?.coordinates);
+    if (!coords || coords.lat == null || coords.lon == null) flags.push("no_gps");
+    const sale = fieldValue(rec?.price_thb);
+    const lease = fieldValue(rec?.lease_price_thb);
+    const noPrice = type === "lease" ? lease == null : type === "both" ? sale == null && lease == null : sale == null;
+    if (noPrice) flags.push("no_asking_price");
+    const ppr = fieldValue(rec?.price_per_rai);
+    if (rec?.data_quality?.unit_or_price_error || (ppr != null && (Number(ppr) < 10000 || Number(ppr) >= 200000000))) {
+      flags.push("unit_or_price_error");
+    }
+    if (rec?.listed_date) {
+      const ts = Date.parse(rec.listed_date);
+      if (Number.isFinite(ts) && now - ts > 365 * 24 * 3600 * 1000) flags.push("stale");
+    }
+    if ((rec?.also_listed_at || []).length > 0) flags.push("likely_duplicate");
+    return flags;
+  }
+
+  function qualityFlagLabel(id, lang = "en") {
+    const row = QUALITY_FLAGS.find((flag) => flag.id === id);
+    if (!row) return id;
+    return lang === "th" ? row.th : row.en;
+  }
+
+  function matchesSources(rec, selected) {
+    if (selected == null) return true;
+    const values = selected instanceof Set ? selected : new Set(selected || []);
+    if (values.size === 0) return false;
+    if (values.has(rec?.source)) return true;
+    return (rec?.sources || []).some((source) => values.has(source));
+  }
+
+  function matchesAreaFilter(rec, { areaMin = null, areaMax = null, areaMode = "hide" } = {}) {
+    const area = fieldValue(rec?.area_rai);
+    if (areaMode === "all") {
+      if (areaMax != null && (area == null || area > areaMax)) return false;
+      return true;
+    }
+    if (area == null) return areaMode === "include-unknown";
+    if (areaMin != null && area < areaMin) return false;
+    if (areaMax != null && area > areaMax) return false;
+    return true;
+  }
+
   const api = {
     listingTypeOf,
     matchesListingType,
     listingTypeLabel,
+    QUALITY_FLAGS,
+    qualityFlags,
+    qualityFlagLabel,
+    matchesSources,
+    matchesAreaFilter,
   };
   if (typeof module !== "undefined" && module.exports) {
     module.exports = api;
