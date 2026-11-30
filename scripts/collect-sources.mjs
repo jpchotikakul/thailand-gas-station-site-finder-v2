@@ -15,6 +15,7 @@ import {
   recomputeMeta,
 } from "../lib/source-collectors.js";
 import { collectKrungthaiNpa, collectSamNpa } from "../lib/npa-collectors.js";
+import { FACEBOOK_SOURCE, buildFacebookListings, withoutFacebookListings } from "../lib/facebook-listings.js";
 
 const StationCatalog = globalThis.StationCatalog;
 
@@ -23,6 +24,10 @@ const ROOT = path.resolve(__dirname, "..");
 const LISTINGS_PATH = path.join(ROOT, "docs", "data", "listings.json");
 const LISTINGS_GZ_PATH = path.join(ROOT, "docs", "data", "listings.json.gz");
 const REPORT_PATH = path.join(ROOT, "collect-report.json");
+// Manual, read-only snapshot of public Facebook group posts (see
+// scripts/build-facebook-listings.mjs). Nothing here contacts Facebook: the
+// file is re-merged on every run so the nightly job does not drop it.
+const FACEBOOK_SNAPSHOT_PATH = path.join(ROOT, "docs", "data", "facebook-listings.json");
 
 const SOURCE_RUNS = [
   {
@@ -68,6 +73,17 @@ function loadExisting() {
   };
 }
 
+function loadFacebookSnapshot() {
+  if (!fs.existsSync(FACEBOOK_SNAPSHOT_PATH)) {
+    return { snapshot: null, error: "docs/data/facebook-listings.json not found" };
+  }
+  try {
+    return { snapshot: JSON.parse(fs.readFileSync(FACEBOOK_SNAPSHOT_PATH, "utf8")), error: null };
+  } catch (err) {
+    return { snapshot: null, error: `facebook-listings.json is not valid JSON: ${err.message}` };
+  }
+}
+
 async function main() {
   const { meta: existingMeta, listings: existingListings } = loadExisting();
   const knownStations = StationCatalog.collectKnownStations(existingListings);
@@ -98,7 +114,25 @@ async function main() {
     .flatMap((source) => source.items)
     .map((item) => enrichCollectedListing(item, { provinceNormalizer, knownStations }));
 
-  const { listings, added, deduplicated, droppedOutsideThailand, droppedCoordinateReasons } = mergeAndDeduplicateListings(existingListings, enriched);
+  // The snapshot file is the only copy of the Facebook rows: drop last run's
+  // rows and re-add the file's, scored against the current station catalog.
+  const facebook = loadFacebookSnapshot();
+  const facebookListings = facebook.snapshot
+    ? buildFacebookListings(facebook.snapshot, (item) => enrichCollectedListing(item, { provinceNormalizer, knownStations }))
+    : [];
+  sourceReports.push({
+    name: FACEBOOK_SOURCE,
+    count: facebookListings.length,
+    error: facebookListings.length ? null : (facebook.error || "facebook-listings.json has no listings"),
+    items: [],
+  });
+  console.log(`${FACEBOOK_SOURCE} (manual snapshot): ${facebookListings.length}${facebook.error ? ` (${facebook.error})` : ""}`);
+
+  const { listings, added, deduplicated, droppedOutsideThailand, droppedCoordinateReasons } = mergeAndDeduplicateListings(
+    // Keep last run's Facebook rows if the snapshot file is missing or broken.
+    facebook.snapshot ? withoutFacebookListings(existingListings) : existingListings,
+    [...enriched, ...facebookListings],
+  );
   const meta = recomputeMeta(existingMeta, listings);
   meta.source_notes = {
     ...(meta.source_notes || {}),
@@ -107,6 +141,7 @@ async function main() {
     Thaihometown: "Public Thai-language land listings with area, price, and Google Maps coordinates.",
     "Krungthai NPA": "Public Krungthai NPA search for vacant, agricultural, industrial, and development land (searchAll JSON, with the property detail link).",
     "SAM NPA": "Public SAM NPA search form for vacant land and petrol stations (list plus map layout).",
+    [FACEBOOK_SOURCE]: "One-off manual, read-only snapshot of a public Facebook group (docs/data/facebook-listings.json). Not scraped by this job. No names, phone numbers, LINE IDs or photos; pins are approximate district centroids.",
   };
 
   const sanity = evaluateCollectSanity({
