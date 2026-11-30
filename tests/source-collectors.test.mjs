@@ -8,6 +8,7 @@ import {
   evaluateCollectSanity,
   formatCollectSummary,
   formatCollectWarningAnnotations,
+  coordinatePlotIssue,
   mergeAndDeduplicateListings,
   parseAreaFromText,
   parseDotPropertyRentItems,
@@ -289,6 +290,110 @@ test("evaluateCollectSanity still rejects a merged count below half", () => {
   assert.match(summary, /\| Thailand-Property \| 12 \| ok \|/);
   assert.match(summary, /below 50%/);
   assert.match(summary, /was not changed/);
+});
+
+test("merge drops pins outside Thailand, including rows carried over from a failed source", () => {
+  assert.equal(coordinatePlotIssue(null, null), null);
+  assert.equal(coordinatePlotIssue(null, 100.5), null);
+  assert.equal(coordinatePlotIssue(13.75, 100.5), null);
+  assert.equal(coordinatePlotIssue(5.6, 97.3), null);
+  assert.equal(coordinatePlotIssue(20.5, 105.7), null);
+  assert.equal(coordinatePlotIssue(13.761812, 13.761812), "outside-thailand");
+  assert.equal(coordinatePlotIssue(0, 0), "null-island");
+  assert.equal(coordinatePlotIssue("", ""), "null-island");
+  assert.equal(coordinatePlotIssue(99.81, 13.54), "swapped");
+  assert.equal(coordinatePlotIssue(13.7, null), "incomplete");
+  assert.equal(coordinatePlotIssue("not-a-number", 100.5), "invalid");
+  assert.equal(coordinatePlotIssue(91, 100), "invalid");
+
+  // DotProperty failed this run, so nothing new arrives from it. The Africa pin
+  // is an existing row that would otherwise be carried over and plotted again.
+  const existing = [
+    {
+      id: "dotproperty:africa",
+      source: "DotProperty",
+      source_url: "https://www.dotproperty.co.th/en/ads/africa",
+      province: "Phuket",
+      coordinates: { value: { lat: 13.761812, lon: 13.761812 }, status: "listing_pin" },
+    },
+    {
+      id: "dotproperty:keep",
+      source: "DotProperty",
+      source_url: "https://www.dotproperty.co.th/en/ads/keep",
+      province: "Phuket",
+      coordinates: { value: { lat: 7.88, lon: 98.39 }, status: "listing_pin" },
+    },
+    {
+      id: "dotproperty:nocoord",
+      source: "DotProperty",
+      source_url: "https://www.dotproperty.co.th/en/ads/nocoord",
+      coordinates: { value: null, status: "unavailable" },
+    },
+  ];
+  const incoming = [
+    {
+      id: "krungthai-npa:zero",
+      source: "Krungthai NPA",
+      source_url: "https://npa.krungthai.com/propertyDetail/1",
+      coordinates: { value: { lat: 0, lon: 0 }, status: "listing_pin" },
+    },
+    {
+      id: "sam-npa:swapped",
+      source: "SAM NPA",
+      source_url: "https://sam.or.th/site/npa/detail.php?id=1",
+      province: "Ratchaburi",
+      coordinates: { value: { lat: 99.81, lon: 13.54 }, status: "listing_pin" },
+    },
+    {
+      id: "thaihometown:blank-lon",
+      source: "Thaihometown",
+      source_url: "https://www.thaihometown.com/land/3",
+      coordinates: { value: { lat: 13.7, lon: null }, status: "listing_pin" },
+    },
+    {
+      id: "thaihometown:ok",
+      source: "Thaihometown",
+      source_url: "https://www.thaihometown.com/land/2",
+      coordinates: { value: { lat: 16.82, lon: 100.28 }, status: "listing_pin" },
+    },
+  ];
+
+  const merged = mergeAndDeduplicateListings(existing, incoming);
+  assert.equal(merged.droppedOutsideThailand, 4);
+  assert.deepEqual(merged.droppedCoordinateReasons, {
+    "outside-thailand": 1,
+    "null-island": 1,
+    swapped: 1,
+    incomplete: 1,
+  });
+  assert.deepEqual(merged.listings.map((row) => row.id), [
+    "dotproperty:keep",
+    "dotproperty:nocoord",
+    "thaihometown:ok",
+  ]);
+  assert.equal(merged.added, 1);
+  assert.ok(merged.listings.some((row) => row.id === "dotproperty:keep"));
+  assert.equal(merged.listings.find((row) => row.id === "dotproperty:keep").province, "Phuket");
+
+  const summary = formatCollectSummary({
+    ok: true,
+    written: true,
+    previousCount: existing.length,
+    newCount: merged.listings.length,
+    added: merged.added,
+    deduplicated: 0,
+    droppedOutsideThailand: merged.droppedOutsideThailand,
+    droppedCoordinateReasons: merged.droppedCoordinateReasons,
+    sources: [
+      { name: "DotProperty Rent", count: 0, error: "blocked by a bot challenge (HTTP 403)" },
+      { name: "Thaihometown", count: 1 },
+    ],
+    warnings: [{ name: "DotProperty Rent", reason: "blocked by a bot challenge (HTTP 403)" }],
+    failures: [],
+  });
+  assert.match(summary, /Dropped for coordinates outside Thailand: 4 \(1 incomplete, 1 null-island, 1 outside-thailand, 1 swapped\)/);
+  assert.match(summary, /carried-over rows/);
+  assert.match(summary, /kept the listings already stored/);
 });
 
 test("Thailand-Property transit suffixes strip cleanly and normalize to Bangkok", () => {
