@@ -24,9 +24,15 @@
       lt_all: "All (Sale & Lease)", lt_sale: "For sale", lt_lease: "For lease", lt_both: "Sale & lease",
       province: "Province", district: "District",
       area_rai: "Land area (rai)", price: "Asking price (THB)", lease_price: "Monthly lease (THB/mo)", ppr: "Price per rai (THB)",
+      area_hide_unknown: "At least the minimum (hide unknown area)",
+      area_include_unknown: "Include unknown area",
+      area_show_all: "Show all areas",
       road_type: "Road type", min_frontage: "Minimum frontage (m)", traffic: "Traffic potential",
       min_score: "Minimum suitability score", max_comp: "Max competitors within",
-      source: "Data source", has_photos: "Has photos",
+      source: "Data source", source_all: "All", source_none: "None",
+      hide_flagged: "Hide flagged",
+      quality_flags: "Deal-breaker flags",
+      has_photos: "Has photos",
       verified_only: "Listing pin & verified price only",
       hide_suspect: "Hide listings with suspect pins",
       shortlist_only: "Shortlist only", mapped_only: "Has map coordinates",
@@ -61,9 +67,15 @@
       lt_all: "ทั้งหมด (ขายและเช่า)", lt_sale: "ขาย", lt_lease: "ให้เช่า", lt_both: "ขาย / เช่า",
       province: "จังหวัด", district: "อำเภอ",
       area_rai: "เนื้อที่ (ไร่)", price: "ราคาเสนอขาย (บาท)", lease_price: "ค่าเช่ารายเดือน (บาท/เดือน)", ppr: "ราคาต่อไร่ (บาท)",
+      area_hide_unknown: "อย่างน้อยตามขั้นต่ำ (ซ่อนเนื้อที่ที่ไม่ระบุ)",
+      area_include_unknown: "รวมแปลงที่ไม่ระบุเนื้อที่",
+      area_show_all: "แสดงทุกเนื้อที่",
       road_type: "ประเภทถนน", min_frontage: "หน้ากว้างขั้นต่ำ (ม.)", traffic: "ศักยภาพจราจร",
       min_score: "คะแนนความเหมาะสมขั้นต่ำ", max_comp: "คู่แข่งสูงสุดในรัศมี",
-      source: "แหล่งข้อมูล", has_photos: "มีรูปภาพ",
+      source: "แหล่งข้อมูล", source_all: "ทั้งหมด", source_none: "ไม่เลือก",
+      hide_flagged: "ซ่อนรายการที่ติดธง",
+      quality_flags: "ธงตัวตัด / คุณภาพข้อมูล",
+      has_photos: "มีรูปภาพ",
       verified_only: "เฉพาะหมุดจากประกาศและราคาที่ยืนยัน",
       hide_suspect: "ซ่อนประกาศที่หมุดอาจไม่ตรงแปลง",
       shortlist_only: "เฉพาะรายการที่บันทึกไว้", mapped_only: "มีพิกัดบนแผนที่",
@@ -107,6 +119,8 @@
   let map, cluster, osmLayer, satLayer, ringLayer, compLayer, allStationsLayer, stationCanvasRenderer;
   let markersById = new Map();
   const roadTypes = new Set();
+  let sourceSet = new Set();
+  const hiddenFlags = new Set();
 
   const STATION_CACHE_KEY = "tgsf-gmaps-stations-v1";
   const STATION_CACHE_TTL_MS = 30 * 60 * 1000;
@@ -447,6 +461,7 @@
       district: $("f-district").value,
       areaMin: num($("f-area-min").value),
       areaMax: num($("f-area-max").value),
+      areaMode: $("f-area-mode") ? $("f-area-mode").value : "hide",
       priceMin: num($("f-price-min").value),
       priceMax: num($("f-price-max").value),
       leaseMin: $("f-lease-min") ? num($("f-lease-min").value) : null,
@@ -459,7 +474,9 @@
       minScore: num($("f-score").value) || 0,
       compRadius: $("f-comp-radius").value,
       compMax: num($("f-comp-max").value),
-      source: $("f-source").value,
+      sources: new Set(sourceSet),
+      hideFlagged: $("f-hide-flagged") ? $("f-hide-flagged").checked : false,
+      hiddenFlags: new Set(hiddenFlags),
       photos: $("f-photos").checked,
       verified: $("f-verified").checked,
       shortlistOnly: $("f-shortlist").checked,
@@ -479,9 +496,7 @@
     if (!ListingHelpers.matchesListingType(rec, f.listingType)) return false;
     if (f.province && rec.province !== f.province) return false;
     if (f.district && rec.district !== f.district) return false;
-    const area = val(rec.area_rai);
-    if (f.areaMin != null && (area == null || area < f.areaMin)) return false;
-    if (f.areaMax != null && (area == null || area > f.areaMax)) return false;
+    if (!ListingHelpers.matchesAreaFilter(rec, { areaMin: f.areaMin, areaMax: f.areaMax, areaMode: f.areaMode })) return false;
     const price = val(rec.price_thb);
     if (f.priceMin != null && (price == null || price < f.priceMin)) return false;
     if (f.priceMax != null && (price == null || price > f.priceMax)) return false;
@@ -511,7 +526,10 @@
       const c = rec.competitors?.[key]?.count;
       if (c == null || c > f.compMax) return false;
     }
-    if (f.source && rec.source !== f.source && !(rec.sources || []).includes(f.source)) return false;
+    if (!ListingHelpers.matchesSources(rec, f.sources)) return false;
+    const flags = ListingHelpers.qualityFlags(rec);
+    if (f.hideFlagged && flags.length) return false;
+    if (f.hiddenFlags.size && flags.some((flag) => f.hiddenFlags.has(flag))) return false;
     if (f.photos && !(rec.photos && rec.photos.length)) return false;
     if (f.verified) {
       const cst = statusOf(rec.coordinates);
@@ -1022,6 +1040,7 @@
           <h3>${escapeHtml(rec.title)}</h3>
           <div class="loc">${txBadge}${escapeHtml(loc || rec.address_text || "")}</div>
           <div class="facts">${escapeHtml(facts)}</div>
+          <div class="flag-row">${ListingHelpers.qualityFlags(rec).slice(0, 3).map((flag) => `<span class="badge flag">${escapeHtml(ListingHelpers.qualityFlagLabel(flag, lang))}</span>`).join("")}</div>
         </div>
         <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px">
           <div class="score-badge ${sc.band || "low"}">${finiteNumber(sc.overall) != null ? Math.round(finiteNumber(sc.overall)) : "–"}</div>
@@ -1135,6 +1154,8 @@
           ${c ? `<a class="text-btn" href="https://www.google.com/maps?q=${c.lat},${c.lon}" target="_blank" rel="noopener">Google Maps</a>` : ""}
         </div>
         ${rec.pin_quality?.suspect ? `<div class="pin-warning"><strong>${badge("suspect")}</strong> ${escapeHtml((rec.coordinates && rec.coordinates.suspect_reason) || (rec.pin_quality.reasons || []).join(" ") || (lang === "th" ? "หมุดนี้อยู่บนหรือใกลถนนหรือทางแยกใน OpenStreetMap อาจเป็นหมุดที่ผู้ขายปักบนถนน ไม่ใช่จุดศูนย์กลางแปลง" : "This pin sits on or next to an OpenStreetMap road or junction, so it may be a seller pin on the carriageway rather than the parcel. Road distances and nearby counts are shown with reduced confidence."))}</div>` : ""}
+        <div class="side-title">${escapeHtml(t("quality_flags"))}</div>
+        <div class="flag-row">${(ListingHelpers.qualityFlags(rec).map((flag) => `<span class="badge flag">${escapeHtml(ListingHelpers.qualityFlagLabel(flag, lang))}</span>`).join("")) || `<span class="muted">${lang === "th" ? "ไม่มีธง" : "No deal-breaker flags"}</span>`}</div>
         <div class="kv">
           ${kv("Listing type", { value: ListingHelpers.listingTypeLabel(lt, lang), status: "verified" })}
           ${val(rec.lease_price_thb) != null || lt !== "sale" ? kv("Monthly lease", rec.lease_price_thb, (v) => fmtMoneyFull(v) + " / mo") : ""}
@@ -1142,7 +1163,9 @@
           ${val(rec.price_thb) != null || lt !== "lease" ? kv("Asking price", rec.price_thb, fmtMoneyFull) : ""}
           ${val(rec.price_per_rai) != null || lt !== "lease" ? kv("Price per rai", rec.price_per_rai, fmtMoneyFull) : ""}
           ${kv("Land area", rec.area_rai, (v) => rec.area_display || fmtNum(v, 2) + " rai")}
+          ${kv("Seller / agent", rec.seller_name)}
           ${kv("Road frontage", rec.frontage_m, (v) => fmtNum(v, 1) + " m")}
+          ${rec.road_name_listing?.value ? kv("Road named on listing", rec.road_name_listing) : ""}
           ${kv("Road / highway", rec.road?.name)}
           ${kv("Road type (OSM)", rec.road?.highway)}
           ${kv("Lanes (OSM)", rec.road?.lanes)}
@@ -1634,7 +1657,7 @@
   function exportCsv() {
     const recs = [...shortlist].map((id) => DATA.listings.find((r) => r.id === id)).filter(Boolean);
     const source = recs.length ? recs : filtered();
-    const cols = ["id","listing_type","title","province","district","subdistrict","score","band","completeness","price_thb","lease_price_thb","price_per_rai","lease_price_per_rai","area_rai","frontage_m","road","road_type","traffic_band","comp_1km","comp_3km","comp_5km","comp_10km","lat","lon","coord_status","source","source_url"];
+    const cols = ["id","listing_type","title","province","district","subdistrict","score","band","completeness","price_thb","lease_price_thb","price_per_rai","lease_price_per_rai","area_rai","frontage_m","road","road_type","traffic_band","comp_1km","comp_3km","comp_5km","comp_10km","lat","lon","coord_status","source","source_url","quality_flags","seller"];
     const lines = [cols.join(",")];
     source.forEach((r) => {
       const s = scored(r);
@@ -1645,6 +1668,7 @@
         val(r.road?.name), val(r.road?.highway), r.traffic_potential?.band,
         r.competitors?.km1?.count, r.competitors?.km3?.count, r.competitors?.km5?.count, r.competitors?.km10?.count,
         c ? c.lat : "", c ? c.lon : "", statusOf(r.coordinates), r.source, r.source_url,
+        ListingHelpers.qualityFlags(r).join("|"), val(r.seller_name),
       ].map((x) => `"${String(x ?? "").replace(/"/g, '""')}"`);
       lines.push(row.join(","));
     });
@@ -1662,9 +1686,19 @@
       const th = DATA.listings.find((r) => r.province === p)?.province_th;
       return `<option value="${escapeAttr(p)}">${escapeHtml(th ? p + " — " + th : p)}</option>`;
     }).join("");
-    const sources = [...new Set(DATA.listings.map((r) => r.source).filter(Boolean))].sort();
-    $("f-source").innerHTML = `<option value="">All</option>` + sources.map((s) => `<option>${escapeHtml(s)}</option>`).join("");
+    const sources = [...new Set(DATA.listings.flatMap((r) => [r.source, ...(r.sources || [])]).filter(Boolean))].sort();
+    sourceSet = new Set(sources);
+    const sourceBox = $("f-source");
+    if (sourceBox) {
+      sourceBox.innerHTML = sources.map((s) => `<button type="button" class="chip on" data-source="${escapeAttr(s)}">${escapeHtml(s)}</button>`).join("");
+    }
+    renderFlagChips();
     fillDistricts();
+  }
+  function renderFlagChips() {
+    const box = $("f-flags");
+    if (!box) return;
+    box.innerHTML = ListingHelpers.QUALITY_FLAGS.map((flag) => `<button type="button" class="chip${hiddenFlags.has(flag.id) ? " on" : ""}" data-flag="${flag.id}">${escapeHtml(ListingHelpers.qualityFlagLabel(flag.id, lang))}</button>`).join("");
   }
   function fillDistricts() {
     const prov = $("f-province").value;
@@ -1697,6 +1731,8 @@
     return JSON.stringify({
       ...f,
       roads: [...f.roads].sort(),
+      sources: [...f.sources].sort(),
+      hiddenFlags: [...f.hiddenFlags].sort(),
       weights,
       lang,
       shortlist: [...shortlist].sort(),
@@ -1746,7 +1782,7 @@
     }
 
     const numericInputIds = new Set(["f-area-min","f-area-max","f-price-min","f-price-max","f-lease-min","f-lease-max","f-ppr-min","f-ppr-max","f-frontage","f-comp-max"]);
-    ["f-listing-type","f-province","f-district","f-area-min","f-area-max","f-price-min","f-price-max","f-lease-min","f-lease-max","f-ppr-min","f-ppr-max","f-frontage","f-traffic","f-comp-radius","f-comp-max","f-source","f-photos","f-verified","f-shortlist","f-mapped","f-hide-suspect","f-q","f-sort","f-rings"].forEach((id) => {
+    ["f-listing-type","f-province","f-district","f-area-min","f-area-max","f-area-mode","f-price-min","f-price-max","f-lease-min","f-lease-max","f-ppr-min","f-ppr-max","f-frontage","f-traffic","f-comp-radius","f-comp-max","f-photos","f-verified","f-shortlist","f-mapped","f-hide-suspect","f-hide-flagged","f-q","f-sort","f-rings"].forEach((id) => {
       const el = $(id);
       if (!el) return;
       el.addEventListener("change", () => {
@@ -1779,6 +1815,46 @@
       chip.classList.toggle("on", roadTypes.has(r));
       apply();
     });
+    const sourceBox = $("f-source");
+    if (sourceBox) {
+      sourceBox.addEventListener("click", (e) => {
+        const chip = e.target.closest("[data-source]");
+        if (!chip) return;
+        const name = chip.dataset.source;
+        if (sourceSet.has(name)) sourceSet.delete(name); else sourceSet.add(name);
+        chip.classList.toggle("on", sourceSet.has(name));
+        apply();
+      });
+    }
+    const sourceAll = $("f-source-all");
+    if (sourceAll) {
+      sourceAll.addEventListener("click", () => {
+        sourceBox.querySelectorAll("[data-source]").forEach((chip) => {
+          sourceSet.add(chip.dataset.source);
+          chip.classList.add("on");
+        });
+        apply();
+      });
+    }
+    const sourceNone = $("f-source-none");
+    if (sourceNone) {
+      sourceNone.addEventListener("click", () => {
+        sourceSet.clear();
+        sourceBox.querySelectorAll("[data-source]").forEach((chip) => chip.classList.remove("on"));
+        apply();
+      });
+    }
+    const flagBox = $("f-flags");
+    if (flagBox) {
+      flagBox.addEventListener("click", (e) => {
+        const chip = e.target.closest("[data-flag]");
+        if (!chip) return;
+        const id = chip.dataset.flag;
+        if (hiddenFlags.has(id)) hiddenFlags.delete(id); else hiddenFlags.add(id);
+        chip.classList.toggle("on", hiddenFlags.has(id));
+        apply();
+      });
+    }
     $("list").addEventListener("click", (e) => {
       const star = e.target.closest("[data-star]");
       if (star) { e.stopPropagation(); toggleShort(star.dataset.star); apply(); return; }
@@ -1787,12 +1863,22 @@
     });
     $("btn-back").addEventListener("click", showList);
     $("btn-reset").addEventListener("click", () => {
-      ["f-listing-type","f-province","f-district","f-area-min","f-area-max","f-price-min","f-price-max","f-lease-min","f-lease-max","f-ppr-min","f-ppr-max","f-frontage","f-traffic","f-comp-max","f-source","f-q"].forEach((id) => { if ($(id)) $(id).value = ""; });
+      ["f-province","f-district","f-area-max","f-price-min","f-price-max","f-lease-min","f-lease-max","f-ppr-min","f-ppr-max","f-frontage","f-traffic","f-comp-max","f-q"].forEach((id) => { if ($(id)) $(id).value = ""; });
+      if ($("f-listing-type")) $("f-listing-type").value = "sale";
+      if ($("f-area-min")) $("f-area-min").value = "1";
+      if ($("f-area-mode")) $("f-area-mode").value = "hide";
       $("f-comp-radius").value = "3";
       $("f-score").value = 0; $("f-score-out").textContent = "0";
       $("f-photos").checked = $("f-verified").checked = $("f-shortlist").checked = $("f-mapped").checked = false; if ($("f-hide-suspect")) $("f-hide-suspect").checked = false;
+      if ($("f-hide-flagged")) $("f-hide-flagged").checked = false;
       roadTypes.clear();
       document.querySelectorAll("#f-road .chip").forEach((c) => c.classList.remove("on"));
+      hiddenFlags.clear();
+      renderFlagChips();
+      document.querySelectorAll("#f-source [data-source]").forEach((chip) => {
+        sourceSet.add(chip.dataset.source);
+        chip.classList.add("on");
+      });
       fillDistricts();
       apply();
     });
@@ -1802,7 +1888,7 @@
     $("btn-close-compare").addEventListener("click", () => $("compare-modal").classList.remove("open"));
     $("compare-modal").addEventListener("click", (e) => { if (e.target.id === "compare-modal") $("compare-modal").classList.remove("open"); });
     $("btn-filters").addEventListener("click", () => $("sidebar").classList.toggle("open"));
-    $("btn-lang").addEventListener("click", () => { lang = lang === "en" ? "th" : "en"; localStorage.setItem(LANG_KEY, lang); applyI18n(); apply(); renderGlobalStations(); if (!liveServer) applyStaticServerState(); if (selectedId) renderDetail(DATA.listings.find((r) => r.id === selectedId)); });
+    $("btn-lang").addEventListener("click", () => { lang = lang === "en" ? "th" : "en"; localStorage.setItem(LANG_KEY, lang); applyI18n(); renderFlagChips(); apply(); renderGlobalStations(); if (!liveServer) applyStaticServerState(); if (selectedId) renderDetail(DATA.listings.find((r) => r.id === selectedId)); });
     $("btn-theme").addEventListener("click", () => {
       const next = document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light";
       document.documentElement.setAttribute("data-theme", next);
