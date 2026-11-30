@@ -98,7 +98,7 @@ async function main() {
     .flatMap((source) => source.items)
     .map((item) => enrichCollectedListing(item, { provinceNormalizer, knownStations }));
 
-  const { listings, added, deduplicated } = mergeAndDeduplicateListings(existingListings, enriched);
+  const { listings, added, deduplicated, droppedOutsideThailand, droppedCoordinateReasons } = mergeAndDeduplicateListings(existingListings, enriched);
   const meta = recomputeMeta(existingMeta, listings);
   meta.source_notes = {
     ...(meta.source_notes || {}),
@@ -124,6 +124,8 @@ async function main() {
     newCount: listings.length,
     added,
     deduplicated,
+    droppedOutsideThailand,
+    droppedCoordinateReasons,
     sources: sourceReports.map(({ name, count, error }) => ({ name, count, error })),
     datasetSources: meta.sources,
     generatedAt: new Date().toISOString(),
@@ -150,7 +152,7 @@ async function main() {
 
   report.written = true;
   writeReport(report);
-  console.log(`Merged: +${added} new, ${deduplicated} deduplicated. Total listings: ${listings.length}`);
+  console.log(`Merged: +${added} new, ${deduplicated} deduplicated, ${droppedOutsideThailand} dropped for coordinates outside Thailand. Total listings: ${listings.length}`);
 }
 
 main().catch((err) => {
