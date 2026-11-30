@@ -2,58 +2,72 @@ name: Update listings
 
 on:
   schedule:
-    # Monday 02:00 UTC = 09:00 Asia/Bangkok
-    - cron: "0 2 * * 1"
+    # 18:00 UTC = 01:00 Asia/Bangkok (ICT, UTC+7, no daylight saving)
+    - cron: "0 18 * * *"
   workflow_dispatch:
-    inputs:
-      max_pages:
-        description: "Max search pages per province"
-        required: false
-        default: "2"
 
 permissions:
   contents: write
 
+concurrency:
+  group: update-listings
+  cancel-in-progress: false
+
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 180
+    timeout-minutes: 90
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Set up Python
-        uses: actions/setup-python@v5
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
         with:
-          python-version: "3.11"
+          # package.json does not pin engines. Node 22 is the current LTS
+          # and provides the global fetch / AbortSignal.timeout the collector uses.
+          node-version: 22
 
-      - name: Cache OSM and geocode responses
-        uses: actions/cache@v4
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
         with:
-          path: pipeline/cache
-          key: pipeline-cache-${{ github.run_id }}
-          restore-keys: |
-            pipeline-cache-
+          # bun.lock is a text lockfile (lockfileVersion 2). 1.4.5 installs it
+          # with --frozen-lockfile.
+          bun-version: 1.4.5
 
-      - name: Install pipeline dependencies
-        run: pip install -r pipeline/requirements.txt
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
 
-      - name: Run collection, enrichment and scoring
-        env:
-          PYTHONUNBUFFERED: "1"
-        run: |
-          MAX_PAGES="${{ github.event.inputs.max_pages }}"
-          if [ -z "$MAX_PAGES" ]; then MAX_PAGES=2; fi
-          python -m pipeline.run --max-pages "$MAX_PAGES" --delay 1.4
+      # Public HTML collectors only. GOOGLE_MAPS_API_KEY and GEMINI_API_KEY are
+      # optional Express-server secrets and are not read here. The job does not
+      # fail when those secrets are absent.
+      # A source that fails or returns nothing keeps its previous listings and
+      # is reported as a warning. The job fails only when the merged count
+      # drops below 50% of the previous file.
+      - name: Collect listings
+        run: bun run collect
+
+      - name: Record per-source counts
+        if: always()
+        run: node scripts/write-collect-summary.mjs
+
+      - name: Keep only the gzipped dataset
+        if: success()
+        run: node scripts/ensure-listings-gz.mjs
 
       - name: Commit updated data if it changed
+        if: success() && github.ref == 'refs/heads/main'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/data/listings.json
+          git add -- docs/data/listings.json.gz
+          if git diff --cached --name-only | grep -qx 'docs/data/listings.json'; then
+            echo "Refusing to commit uncompressed docs/data/listings.json."
+            exit 1
+          fi
           if git diff --staged --quiet; then
             echo "No data changes to commit."
           else
             git commit -m "Update land listings ($(date -u +%Y-%m-%d))"
-            git push
+            git push origin HEAD:main
           fi
