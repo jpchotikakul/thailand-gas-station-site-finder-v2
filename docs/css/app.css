@@ -225,6 +225,7 @@ input[type="range"] { accent-color: var(--accent); width: 100%; }
 }
 .stations-verify-btn:hover:not(:disabled) { background: var(--accent); color: #fff; }
 .stations-verify-btn:disabled { opacity: 0.65; cursor: wait; }
+.stations-verify-btn.is-offline:disabled { cursor: not-allowed; opacity: 0.72; }
 .stations-msg {
   background: var(--bg-elev); border: 1px solid var(--line);
   color: var(--text-dim); border-radius: 8px; padding: 4px 9px;
@@ -624,6 +625,10 @@ input[type="range"] { accent-color: var(--accent); width: 100%; }
 }
 .gmaps-status strong {
   color: var(--text);
+}
+.gmaps-bar.is-offline .text-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
 }
 .gmaps-grounding-box {
   background: var(--bg-soft);

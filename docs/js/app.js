@@ -1,5 +1,12 @@
 (() => {
+  // Prefer the plain JSON file (what server.js publishes, already decoded by the browser).
+  // GitHub Pages only has the gzip snapshot, which this page unpacks itself.
   const DATA_URL = "data/listings.json";
+  const DATA_URL_GZ = "data/listings.json.gz";
+  // Empty = same origin as this page (AI Studio / `npm start`). Set to an absolute
+  // origin with no trailing slash to call a hosted server.js from the static site.
+  // <meta name="site-finder-api" content="https://example.com"> overrides this.
+  const API_BASE_DEFAULT = "";
   const SHORTLIST_KEY = "tgsf-shortlist-v1";
   const THEME_KEY = "tgsf-theme";
   const LANG_KEY = "tgsf-lang";
@@ -33,6 +40,11 @@
       leg_st_verified: "Verified via Google Maps", leg_st_osm: "Known fuel station (OSM)",
       st_mode_all: "All stations", st_mode_verified: "Google verified", st_mode_off: "Off",
       st_verify_btn: "Verify area (Google Maps)",
+      static_map: "Live Google Maps, EV and MEA checks need the Node server and are turned off on this static site.",
+      static_fuel: "Google Maps brand check is off on this static site. Counts below are from the published OpenStreetMap data.",
+      static_ground: "Live Google Maps grounding needs the Node server and is off on this static site.",
+      static_ev: "EV charger lookup needs the Node server and is off on this static site.",
+      static_mea: "MEA Open Data is loaded by the Node server and is not available on this static site.",
       show_rings: "Rings & competitors on select",
       back: "Back to list", sort_score: "Highest score", sort_lease: "Monthly lease", search_ph: "Search title, road, district…",
       compare_title: "Compare shortlisted sites (up to 4)",
@@ -65,6 +77,11 @@
       leg_st_verified: "ยืนยันจาก Google Maps แล้ว", leg_st_osm: "ปั๊มน้ำมันใน OSM (ยังไม่ยืนยัน)",
       st_mode_all: "ปั๊มทั้งหมด", st_mode_verified: "ยืนยันจาก Google", st_mode_off: "ปิด",
       st_verify_btn: "ตรวจสอบพื้นที่ (Google Maps)",
+      static_map: "การตรวจ Google Maps, EV และ กฟน. ต้องใช้เซิร์ฟเวอร์ Node และปิดอยู่บนเว็บไซต์นี้",
+      static_fuel: "การตรวจยี่ห้อผ่าน Google Maps ปิดอยู่บนเว็บไซต์นี้ จำนวนด้านล่างมาจากข้อมูล OpenStreetMap ที่เผยแพร่ไว้",
+      static_ground: "การตรวจพื้นที่สดผ่าน Google Maps ต้องใช้เซิร์ฟเวอร์ Node และปิดอยู่บนเว็บไซต์นี้",
+      static_ev: "การค้นหาสถานีชาร์จ EV ต้องใช้เซิร์ฟเวอร์ Node และปิดอยู่บนเว็บไซต์นี้",
+      static_mea: "ข้อมูลเปิดของ กฟน. โหลดผ่านเซิร์ฟเวอร์ Node และไม่มีบนเว็บไซต์นี้",
       show_rings: "แสดงวงรัศมีและคู่แข่งเมื่อเลือกแปลง",
       back: "กลับไปที่รายการ", sort_score: "คะแนนสูงสุด", sort_lease: "ค่าเช่ารายเดือน", search_ph: "ค้นหาชื่อ ถนน อำเภอ…",
       compare_title: "เปรียบเทียบแปลงที่บันทึกไว้ (สูงสุด 4 แปลง)",
@@ -103,6 +120,7 @@
 
   let gmpQuotaExceeded = false;
   let gmpQuotaDismissed = false;
+  let liveServer = false;
   const fuelVerificationByListing = new Map();
   const groundingByListing = new Map();
   const evChargersByListing = new Map();
@@ -217,6 +235,108 @@
     });
     $("btn-lang").textContent = lang === "en" ? "TH" : "EN";
     document.documentElement.lang = lang;
+  }
+
+  function t(key) {
+    const dict = I18N[lang] || I18N.en;
+    return dict[key] || I18N.en[key] || key;
+  }
+
+  function apiBase() {
+    const meta = document.querySelector('meta[name="site-finder-api"]');
+    const raw = (meta?.getAttribute("content") || API_BASE_DEFAULT).trim();
+    return raw.replace(/\/+$/, "");
+  }
+
+  function apiUrl(path) {
+    const base = apiBase();
+    return base ? base + path : path;
+  }
+
+  function pageRequestsStaticMode() {
+    const meta = document.querySelector('meta[name="site-finder-static"]');
+    return meta?.getAttribute("content") === "1";
+  }
+
+  function isGithubPagesHost() {
+    const host = (location.hostname || "").toLowerCase();
+    return host === "github.io" || host.endsWith(".github.io");
+  }
+
+  async function detectLiveServer() {
+    // The static shell and GitHub Pages cannot run server.js. Skip the probe so a
+    // missing /api/health does not show up as a console error on every visit.
+    if (!apiBase() && (pageRequestsStaticMode() || isGithubPagesHost())) return false;
+    try {
+      const res = await fetch(apiUrl("/api/health"), {
+        method: "GET",
+        headers: { Accept: "application/json" },
+        cache: "no-store",
+        signal: AbortSignal.timeout(5000),
+      });
+      if (!res.ok) return false;
+      const ct = (res.headers.get("content-type") || "").toLowerCase();
+      if (!ct.includes("json")) return false;
+      const body = await res.json();
+      return body?.ok === true;
+    } catch {
+      return false;
+    }
+  }
+
+  async function readJsonResponse(res) {
+    const bytes = new Uint8Array(await res.arrayBuffer());
+    const gzipped = bytes.length >= 2 && bytes[0] === 0x1f && bytes[1] === 0x8b;
+    if (!gzipped) return JSON.parse(new TextDecoder().decode(bytes));
+    if (typeof DecompressionStream !== "function") {
+      throw new Error("this browser cannot decompress listings.json.gz");
+    }
+    const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
+    return JSON.parse(await new Response(stream).text());
+  }
+
+  async function loadDataset() {
+    // The committed dataset is listings.json.gz. Read that first so a missing
+    // listings.json (GitHub Pages) does not 404 in the console. server.js also
+    // serves the gzip file; the plain JSON remains the fallback.
+    const gz = await fetch(DATA_URL_GZ);
+    if (gz.ok) {
+      try {
+        return await readJsonResponse(gz);
+      } catch (err) {
+        const primary = await fetch(DATA_URL);
+        if (primary.ok) return readJsonResponse(primary);
+        throw err;
+      }
+    }
+    const primary = await fetch(DATA_URL);
+    if (primary.ok) return readJsonResponse(primary);
+    throw new Error("HTTP " + (primary.status || gz.status));
+  }
+
+  function applyStaticServerState() {
+    if (liveServer) return;
+    const btn = $("btn-verify-map-stations");
+    if (btn) {
+      btn.disabled = true;
+      btn.classList.add("is-offline");
+      btn.title = t("static_map");
+    }
+    const disc = $("disclaimer");
+    if (disc) {
+      let note = $("static-server-note");
+      if (!note) {
+        note = document.createElement("span");
+        note.id = "static-server-note";
+        disc.appendChild(document.createTextNode(" "));
+        disc.appendChild(note);
+      }
+      note.textContent = t("static_map");
+    }
+  }
+
+  function offlineBar(noteKey, buttonLabel) {
+    return `<div class="gmaps-bar is-offline"><span class="gmaps-status">${escapeHtml(t(noteKey))}</span><button type="button" class="text-btn" disabled>${escapeHtml(buttonLabel)}</button></div>`;
   }
 
   function finiteNumber(n) {
@@ -648,7 +768,7 @@
     const key = s.key || stationCoordKey(s);
     const actionHtml = mapsUri
       ? `<a class="station-popup-btn" href="${escapeAttr(mapsUri)}" target="_blank" rel="noopener noreferrer">${lang === "th" ? "เปิดใน Google Maps ↗" : "Open in Google Maps ↗"}</a>`
-      : key
+      : key && liveServer
         ? `<button type="button" class="station-popup-btn" data-verify-station-key="${escapeAttr(key)}">${lang === "th" ? "ตรวจสอบด้วย Google Maps" : "Verify via Google Maps"}</button>`
         : "";
     return `<div class="station-popup">
@@ -755,6 +875,10 @@
   }
 
   async function verifyVisibleStations({ targetStation = null } = {}) {
+    if (!liveServer) {
+      applyStaticServerState();
+      return;
+    }
     if (!map || viewportVerifyBusy) return;
 
     const zoom = map.getZoom();
@@ -798,7 +922,7 @@
     );
 
     try {
-      const res = await fetch("/api/verify-fuel-stations", {
+      const res = await fetch(apiUrl("/api/verify-fuel-stations"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -1081,6 +1205,7 @@
   }
 
   function renderVerificationBar(rec) {
+    if (!liveServer) return offlineBar("static_fuel", "Double-check 'Fuel' pins");
     const stations = allStationsOf(rec);
     const fuelLeft = stations.filter((s) => StationBrands.identify(s).id === "fuel" && Boolean(stationCoordKey(s)));
     const verifiedCount = stations.filter((s) => s.google_verified).length;
@@ -1110,6 +1235,10 @@
   function renderGroundingSection(rec) {
     const c = coordsOf(rec);
     const state = groundingByListing.get(rec.id);
+    if (!liveServer) {
+      if (!c) return `<p class="muted">No GPS coordinates available for Google Maps grounding.</p>`;
+      return offlineBar("static_ground", "Ask Google Maps about this site");
+    }
     if (!c) {
       return `<p class="muted">No GPS coordinates available for Google Maps grounding.</p>`;
     }
@@ -1141,6 +1270,14 @@
     const evState = evChargersByListing.get(rec.id);
     const meaState = rec.province ? meaDataByProvince.get(rec.province) : null;
     const isMeaProvince = ["Bangkok", "Nonthaburi", "Samut Prakan"].includes(rec.province);
+    const meaOffline = isMeaProvince && !liveServer ? `<p class="muted">${escapeHtml(t("static_mea"))}</p>` : "";
+
+    if (!liveServer) {
+      const evHtml = !c
+        ? `<p class="muted">No GPS coordinates available for EV charger lookup.</p>`
+        : offlineBar("static_ev", "Check nearby EV chargers (5 km)");
+      return evHtml + meaOffline;
+    }
 
     let evHtml = "";
     if (!c) {
@@ -1191,6 +1328,7 @@
   }
 
   async function verifyFuelStations(rec, { force = false } = {}) {
+    if (!liveServer) return;
     const stations = allStationsOf(rec);
     const candidates = stations.filter((s) => {
       if (!stationCoordKey(s)) return false;
@@ -1214,7 +1352,7 @@
     preserveDetailRender(rec);
 
     try {
-      const res = await fetch("/api/verify-fuel-stations", {
+      const res = await fetch(apiUrl("/api/verify-fuel-stations"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -1303,6 +1441,7 @@
   }
 
   async function fetchMapsGrounding(rec, { force = false } = {}) {
+    if (!liveServer) return;
     const c = coordsOf(rec);
     if (!c) return;
     const prev = groundingByListing.get(rec.id);
@@ -1313,7 +1452,7 @@
 
     try {
       const fuelStations = allStationsOf(rec).filter((s) => StationBrands.identify(s).id === "fuel");
-      const res = await fetch("/api/site-maps-grounding", {
+      const res = await fetch(apiUrl("/api/site-maps-grounding"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -1363,6 +1502,7 @@
   }
 
   async function fetchNearbyEvChargers(rec, { force = false } = {}) {
+    if (!liveServer) return;
     const c = coordsOf(rec);
     if (!c) return;
     const prev = evChargersByListing.get(rec.id);
@@ -1372,7 +1512,7 @@
     preserveDetailRender(rec);
 
     try {
-      const res = await fetch("/api/nearby-ev-chargers", {
+      const res = await fetch(apiUrl("/api/nearby-ev-chargers"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ lat: c.lat, lon: c.lon }),
@@ -1398,6 +1538,7 @@
   }
 
   async function fetchMeaOpenData(rec) {
+    if (!liveServer) return;
     if (!["Bangkok", "Nonthaburi", "Samut Prakan"].includes(rec?.province)) return;
     const prev = meaDataByProvince.get(rec.province);
     if (prev?.status === "done" || prev?.status === "loading") return;
@@ -1406,7 +1547,7 @@
     preserveDetailRender(rec);
 
     try {
-      const res = await fetch(`/api/mea-open-data?province=${encodeURIComponent(rec.province)}`);
+      const res = await fetch(apiUrl(`/api/mea-open-data?province=${encodeURIComponent(rec.province)}`));
       const payload = await res.json().catch(() => ({}));
       if (!res.ok) {
         meaDataByProvince.set(rec.province, { status: "error" });
@@ -1433,8 +1574,10 @@
       map.setView([c.lat, c.lon], Math.max(map.getZoom(), 12), { animate: true });
     }
     document.querySelectorAll(".card").forEach((el) => el.classList.toggle("active", el.dataset.id === id));
-    verifyFuelStations(rec);
-    fetchMeaOpenData(rec);
+    if (liveServer) {
+      verifyFuelStations(rec);
+      fetchMeaOpenData(rec);
+    }
   }
 
   function showList() {
@@ -1589,6 +1732,7 @@
       $("kpi-updated").textContent = isNaN(d) ? ts : d.toLocaleString("en-GB", { timeZone: "Asia/Bangkok", dateStyle: "medium", timeStyle: "short" });
     }
     if (meta.disclaimer) $("disclaimer").textContent = meta.disclaimer;
+    if (!liveServer) applyStaticServerState();
   }
 
   function bind() {
@@ -1658,7 +1802,7 @@
     $("btn-close-compare").addEventListener("click", () => $("compare-modal").classList.remove("open"));
     $("compare-modal").addEventListener("click", (e) => { if (e.target.id === "compare-modal") $("compare-modal").classList.remove("open"); });
     $("btn-filters").addEventListener("click", () => $("sidebar").classList.toggle("open"));
-    $("btn-lang").addEventListener("click", () => { lang = lang === "en" ? "th" : "en"; localStorage.setItem(LANG_KEY, lang); applyI18n(); apply(); renderGlobalStations(); if (selectedId) renderDetail(DATA.listings.find((r) => r.id === selectedId)); });
+    $("btn-lang").addEventListener("click", () => { lang = lang === "en" ? "th" : "en"; localStorage.setItem(LANG_KEY, lang); applyI18n(); apply(); renderGlobalStations(); if (!liveServer) applyStaticServerState(); if (selectedId) renderDetail(DATA.listings.find((r) => r.id === selectedId)); });
     $("btn-theme").addEventListener("click", () => {
       const next = document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light";
       document.documentElement.setAttribute("data-theme", next);
@@ -1669,7 +1813,8 @@
         document.querySelectorAll("[data-station-mode]").forEach((b) => b.classList.remove("on"));
         btn.classList.add("on");
         stationDisplayMode = btn.dataset.stationMode || "all";
-        setStationMsg("");
+        if (liveServer) setStationMsg("");
+        else applyStaticServerState();
         if (selectedId) {
           const rec = DATA.listings.find((r) => r.id === selectedId);
           if (rec) {
@@ -1695,11 +1840,11 @@
     renderWeights();
     $("list").innerHTML = `<div class="empty">Loading listings…</div>`;
     try {
-      const res = await fetch(DATA_URL);
-      if (!res.ok) throw new Error("HTTP " + res.status);
-      DATA = await res.json();
+      const [serverUp, data] = await Promise.all([detectLiveServer(), loadDataset()]);
+      liveServer = serverUp;
+      DATA = data;
     } catch (err) {
-      $("list").innerHTML = `<div class="empty">Could not load data/listings.json (${escapeHtml(err.message)}). If you are opening this file locally, serve the docs folder over HTTP.</div>`;
+      $("list").innerHTML = `<div class="empty">Could not load listings (${escapeHtml(err.message)}). The page looks for data/listings.json, then data/listings.json.gz. Serve this folder over HTTP rather than opening the file directly.</div>`;
       return;
     }
     ALL_STATIONS = StationCatalog.collectKnownStations(DATA.listings);
