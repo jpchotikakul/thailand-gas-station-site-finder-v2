@@ -74,12 +74,28 @@ Then open http://127.0.0.1:8080/ . The repository root page loads the app from `
 | [DotProperty](https://www.dotproperty.co.th/en/land-for-sale) | Primary. Public land pages include schema.org ItemList records with coordinates, price, photos and address. |
 | [FazWaz](https://www.fazwaz.com/land-for-sale/thailand) | Supplementary cards (price, area, address, photo). Public HTML has no GPS; a pin is added only when subdistrict + district + province can be geocoded, and that pin is labelled Estimated. |
 | OpenStreetMap (Overpass, or a [Geofabrik](https://www.geofabrik.de/) Thailand shapefile extract if Overpass is unreachable) | Roads, fuel stations, demand generators. © OSM contributors, ODbL. |
+| Facebook group [ขาย-ซื้อ : ปั๊มน้ำมัน ทั่วไทย](https://www.facebook.com/groups/7178095908889941/) | One-off manual snapshot (`docs/data/facebook-listings.json`), not scraped. See below. |
 | Nominatim | Locality geocoding, used only when the listing names a subdistrict, district and province. |
 | [DPT city-plan viewer](https://onedpt.dpt.go.th/) | Linked for zoning. Zoning is never guessed. |
 
 Tried and **not** collected in the first harvest (blocks or disallowed paths — no captcha bypass): DDproperty (Cloudflare challenge), Hipflat (HTTP 401), Baania (Cloudflare IP block), Livinginsider sitemap (CloudFront 403), Kaidee / home.co.th search and API paths (disallowed in robots.txt).
 
 The published file always states how many listings were actually collected and from which sources. It is a screening sample, not every plot for sale in Thailand. DotProperty and FazWaz share inventory; records are deduplicated.
+
+## Facebook group snapshot (source "Facebook group")
+
+`docs/data/facebook-listings.json` holds sale, lease and takeover (เซ้ง) posts read by hand, read only, from the public group *ขาย-ซื้อ : ปั๊มน้ำมัน ทั่วไทย* (posts dated 14–29 Nov 2026). It is a one-off snapshot: no workflow contacts Facebook. `scripts/collect-sources.mjs` re-merges the file on every run (replacing last run's Facebook rows), so the nightly job keeps it and scores it with the same model and Thailand-bounds guard as every other source.
+
+- Reposts are collapsed into one listing. The newest post is the "View post on Facebook" link; the other copies are kept in `repost_urls`, and a changed price is kept in `price_history`.
+- Land size (rai / ngan / sq wah) is converted to rai and sqm. A per-rai price is turned into a total only when the size is stated, and that total is labelled Estimated.
+- No poster names, phone numbers, LINE IDs, emails, profile links or photos are stored; post text is passed through a phone / LINE / email redactor.
+- Location is approximate: a Nominatim centroid of the district or subdistrict named in the post (labelled Estimated). A post that names only the province gets no pin, like other sources.
+
+To rebuild it from new capture files (kept out of git, they hold the raw text):
+
+```bash
+node scripts/build-facebook-listings.mjs capture-1.json capture-2.json --geocode-cache /tmp/fb-geocode.json
+```
 
 ## This harvest (10 Nov 2026, Asia/Bangkok)
 

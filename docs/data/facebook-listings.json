@@ -1,0 +1,1412 @@
+{
+  "meta": {
+    "source": "Facebook group",
+    "source_id": "facebook-group",
+    "group": {
+      "id": "7178095908889941",
+      "name": "ขาย-ซื้อ : ปั๊มน้ำมัน ทั่วไทย",
+      "url": "https://www.facebook.com/groups/7178095908889941/"
+    },
+    "kind": "one-off manual snapshot",
+    "method": "Posts read by hand from a public Facebook group in a signed-in browser, read only (no likes, comments, messages or joins). No automated scraping; GitHub Actions does not contact Facebook.",
+    "privacy": "No poster names, phone numbers, LINE IDs, emails, profile links or photos are stored. Post text is scanned and redacted for Thai phone numbers, LINE IDs and emails.",
+    "location_method": "Approximate pins only: Nominatim (OpenStreetMap) centroid of the subdistrict or district named in the post, 1 request per second. Province-only posts get no pin.",
+    "captured_on": "2026-11-30",
+    "post_date_range": {
+      "from": "2026-11-14",
+      "to": "2026-11-29"
+    },
+    "counts": {
+      "raw_posts": 47,
+      "distinct_listings": 20,
+      "reposts_collapsed": 27,
+      "geocoded": 14,
+      "with_price": 14,
+      "with_estimated_total": 5,
+      "with_land_size": 17,
+      "flagged": 9,
+      "flags": {
+        "no_gps": 6,
+        "no_asking_price": 6
+      },
+      "dropped": 0
+    },
+    "dropped": []
+  },
+  "listings": [
+    {
+      "id": "facebook-group:29837642519175291",
+      "source": "Facebook group",
+      "post_url": "https://www.facebook.com/groups/7178095908889941/posts/29837642519175291/",
+      "post_date": "2026-11-29",
+      "first_seen_date": "2026-11-16",
+      "repost_urls": [
+        "https://www.facebook.com/groups/7178095908889941/posts/29801263096146567/",
+        "https://www.facebook.com/groups/7178095908889941/posts/29789301690676041/",
+        "https://www.facebook.com/groups/7178095908889941/posts/29776665015273042/",
+        "https://www.facebook.com/groups/7178095908889941/posts/29765289199743957/",
+        "https://www.facebook.com/groups/7178095908889941/posts/29752280337711510/",
+        "https://www.facebook.com/groups/7178095908889941/posts/29740393842233493/",
+        "https://www.facebook.com/groups/7178095908889941/posts/29714829624789915/",
+        "https://www.facebook.com/groups/7178095908889941/posts/29711855695087308/",
+        "https://www.facebook.com/groups/7178095908889941/posts/29711762951763249/",
+        "https://www.facebook.com/groups/7178095908889941/posts/29700772569528954/",
+        "https://www.facebook.com/groups/7178095908889941/posts/29684980024441542/",
+        "https://www.facebook.com/groups/7178095908889941/posts/29669897725949772/"
+      ],
+      "captured_on": "2026-11-30",
+      "group": {
+        "id": "7178095908889941",
+        "name": "ขาย-ซื้อ : ปั๊มน้ำมัน ทั่วไทย",
+        "url": "https://www.facebook.com/groups/7178095908889941/"
+      },
+      "title": "Gas station for sale – Thung, Chaiya, Surat Thani",
+      "description": "ขายปั๊มน้ำมัน ในราคา 13,500,000 บาท เนื้อที่ 1 ไร่ 2 งาน 45 ตรว. พิกัด ต.ทุ่ง จ.สุราษฎร์ธานี",
+      "capture_notes": [],
+      "deal_type": "sale",
+      "listing_type": "sale",
+      "property_type": "gas station",
+      "province_th": "สุราษฎร์ธานี",
+      "province_en": "Surat Thani",
+      "province_status": "verified",
+      "district": "ไชยา",
+      "subdistrict": "ทุ่ง",
+      "road": null,
+      "location_text": null,
+      "area": {
+        "sqm": 2580,
+        "rai": 1.613,
+        "display": "1 rai 2 ngan 45 sq wah (2,580 sqm)",
+        "approximate": false,
+        "raw": "1 ไร่ 2 งาน 45 ตร.วา"
+      },
+      "frontage_m": null,
+      "frontage_note": null,
+      "price": {
+        "total": 13500000,
+        "total_status": "verified",
+        "per_rai": null,
+        "lease_monthly": null,
+        "negotiable": false,
+        "raw": "13,500,000 THB"
+      },
+      "price_history": [
+        {
+          "date": "2026-11-21",
+          "post_url": "https://www.facebook.com/groups/7178095908889941/posts/29740393842233493/",
+          "text": "13,500,000 THB"
+        },
+        {
+          "date": "2026-11-22",
+          "post_url": "https://www.facebook.com/groups/7178095908889941/posts/29752280337711510/",
+          "text": "13,500,000 THB"
+        },
+        {
+          "date": "2026-11-23",
+          "post_url": "https://www.facebook.com/groups/7178095908889941/posts/29765289199743957/",
+          "text": "13,500,000 THB"
+        },
+        {
+          "date": "2026-11-24",
+          "post_url": "https://www.facebook.com/groups/7178095908889941/posts/29776665015273042/",
+          "text": "13,500,000 THB"
+        },
+        {
+          "date": "2026-11-25",
+          "post_url": "https://www.facebook.com/groups/7178095908889941/posts/29789301690676041/",
+          "text": "13,500,000 THB"
+        },
+        {
+          "date": "2026-11-26",
+          "post_url": "https://www.facebook.com/groups/7178095908889941/posts/29801263096146567/",
+          "text": "13,500,000 THB"
+        },
+        {
+          "date": "2026-11-29",
+          "post_url": "https://www.facebook.com/groups/7178095908889941/posts/29837642519175291/",
+          "text": "13,500,000 THB"
+        }
+      ],
+      "price_changed": false,
+      "location": {
+        "lat": 9.444112,
+        "lon": 99.069423,
+        "query": "อำเภอไชยา จังหวัดสุราษฎร์ธานี",
+        "precision": "locality",
+        "display_name": "อำเภอไชยา, จังหวัดสุราษฎร์ธานี, 84110, ประเทศไทย"
+      },
+      "data_points": {
+        "price": "Verified",
+        "land_size": "Verified",
+        "location": "Estimated",
+        "frontage": "Not available",
+        "province": "Verified"
+      }
+    },
+    {
+      "id": "facebook-group:29828790446727165",
+      "source": "Facebook group",
+      "post_url": "https://www.facebook.com/groups/7178095908889941/posts/29828790446727165/",
+      "post_date": "2026-11-28",
+      "first_seen_date": "2026-11-28",
+      "repost_urls": [],
+      "captured_on": "2026-11-30",
+      "group": {
+        "id": "7178095908889941",
+        "name": "ขาย-ซื้อ : ปั๊มน้ำมัน ทั่วไทย",
+        "url": "https://www.facebook.com/groups/7178095908889941/"
+      },
+      "title": "Dam-view land for sale – Si Sawat, Kanchanaburi",
+      "description": "Land for sale in Sisawat district, Kanchanaburi, above the beautiful view dam. No flood. 3 rai. Selling for 499,900 baht per rai. Srinakharin dam view, 360 degree mountain view, concrete road, utilities complete, Nor Sor 3 Gor title .",
+      "capture_notes": [
+        "English reading of the post captured by hand; the original may be in Thai.",
+        "Long post: text truncated in the capture."
+      ],
+      "deal_type": "sale",
+      "listing_type": "sale",
+      "property_type": "land",
+      "province_th": "กาญจนบุรี",
+      "province_en": "Kanchanaburi",
+      "province_status": "verified",
+      "district": "ศรีสวัสดิ์",
+      "subdistrict": null,
+      "road": null,
+      "location_text": null,
+      "area": {
+        "sqm": 4800,
+        "rai": 3,
+        "display": "3 rai (4,800 sqm)",
+        "approximate": false,
+        "raw": "3 rai"
+      },
+      "frontage_m": null,
+      "frontage_note": null,
+      "price": {
+        "total": 1499700,
+        "total_status": "estimated",
+        "per_rai": 499900,
+        "lease_monthly": null,
+        "negotiable": false,
+        "raw": "499,900 THB/rai",
+        "total_note": "499,900 THB/rai stated × 3 rai stated = estimated total; the seller did not state a total."
+      },
+      "price_history": [
+        {
+          "date": "2026-11-28",
+          "post_url": "https://www.facebook.com/groups/7178095908889941/posts/29828790446727165/",
+          "text": "499,900 THB/rai"
+        }
+      ],
+      "price_changed": false,
+      "location": {
+        "lat": 14.649537,
+        "lon": 99.114349,
+        "query": "อำเภอศรีสวัสดิ์ จังหวัดกาญจนบุรี",
+        "precision": "locality",
+        "display_name": "อำเภอศรีสวัสดิ์, จังหวัดกาญจนบุรี, 71250, ประเทศไทย"
+      },
+      "data_points": {
+        "price": "Estimated",
+        "land_size": "Verified",
+        "location": "Estimated",
+        "frontage": "Not available",
+        "province": "Verified"
+      }
+    },
+    {
+      "id": "facebook-group:29826504483622428",
+      "source": "Facebook group",
+      "post_url": "https://www.facebook.com/groups/7178095908889941/posts/29826504483622428/",
+      "post_date": "2026-11-28",
+      "first_seen_date": "2026-11-28",
+      "repost_urls": [],
+      "captured_on": "2026-11-30",
+      "group": {
+        "id": "7178095908889941",
+        "name": "ขาย-ซื้อ : ปั๊มน้ำมัน ทั่วไทย",
+        "url": "https://www.facebook.com/groups/7178095908889941/"
+      },
+      "title": "Roadside land for sale (100 m frontage) – near Pathom Phon junction, Chumphon",
+      "description": "ขายที่ดินหน้ากว้าง100เมตร 4-1-62ไร่ โฉนดลอยไม่ติดภาระใดๆ ก่อนถึงแยกปฐมพร จ.ชุมพร ขาล่องใต้ ใกล้โชว์รูมรถยนต์5แบรนด์ เหมาะทำปั้มหรือสถานีชาร์จ",
+      "capture_notes": [],
+      "deal_type": "sale",
+      "listing_type": "sale",
+      "property_type": "land (suitable for pump/EV)",
+      "province_th": "ชุมพร",
+      "province_en": "Chumphon",
+      "province_status": "verified",
+      "district": null,
+      "subdistrict": null,
+      "road": null,
+      "location_text": "ก่อนถึงแยกปฐมพร ขาล่องใต้",
+      "area": {
+        "sqm": 7048,
+        "rai": 4.405,
+        "display": "4 rai 1 ngan 62 sq wah (7,048 sqm)",
+        "approximate": false,
+        "raw": "4-1-62 ไร่"
+      },
+      "frontage_m": 100,
+      "frontage_note": "Frontage stated in the post.",
+      "price": {
+        "total": null,
+        "total_status": "unavailable",
+        "per_rai": null,
+        "lease_monthly": null,
+        "negotiable": false,
+        "raw": null,
+        "note": "No asking price in the post."
+      },
+      "price_history": [],
+      "price_changed": false,
+      "location": {
+        "lat": null,
+        "lon": null,
+        "reason": "The post names only the province. Province-only addresses are not geocoded (same rule as other sources)."
+      },
+      "data_points": {
+        "price": "Not available",
+        "land_size": "Verified",
+        "location": "Not available",
+        "frontage": "Verified",
+        "province": "Verified"
+      }
+    },
+    {
+      "id": "facebook-group:29824886597117550",
+      "source": "Facebook group",
+      "post_url": "https://www.facebook.com/groups/7178095908889941/posts/29824886597117550/",
+      "post_date": "2026-11-28",
+      "first_seen_date": "2026-11-28",
+      "repost_urls": [],
+      "captured_on": "2026-11-30",
+      "group": {
+        "id": "7178095908889941",
+        "name": "ขาย-ซื้อ : ปั๊มน้ำมัน ทั่วไทย",
+        "url": "https://www.facebook.com/groups/7178095908889941/"
+      },
+      "title": "Rice-field land for sale – Phanom Thuan, Kanchanaburi",
+      "description": "ด่วน ที่นากาญจนบุรีวิวหลักล้านขายไร่ละ270,000ขายยก2ไร่ลงมอเตอร์เวย์M81เพียง20นาที ที่ดินอากาศดีติดถนนลาดยางใกล้ตัวเมืองกาญจนบุรี เป็นที่นาเจริญ มีน้ำและไฟฟ้าพร้อม บ้านรางยอม อ.พนมทวน จ.กาญจนบุรี",
+      "capture_notes": [],
+      "deal_type": "sale",
+      "listing_type": "sale",
+      "property_type": "land",
+      "province_th": "กาญจนบุรี",
+      "province_en": "Kanchanaburi",
+      "province_status": "verified",
+      "district": "พนมทวน",
+      "subdistrict": null,
+      "road": null,
+      "location_text": "บ้านรางยอม",
+      "area": {
+        "sqm": 3200,
+        "rai": 2,
+        "display": "2 rai (3,200 sqm)",
+        "approximate": false,
+        "raw": "2 ไร่"
+      },
+      "frontage_m": null,
+      "frontage_note": null,
+      "price": {
+        "total": 540000,
+        "total_status": "estimated",
+        "per_rai": 270000,
+        "lease_monthly": null,
+        "negotiable": false,
+        "raw": "270,000 THB/rai",
+        "total_note": "270,000 THB/rai stated × 2 rai stated = estimated total; the seller did not state a total."
+      },
+      "price_history": [
+        {
+          "date": "2026-11-28",
+          "post_url": "https://www.facebook.com/groups/7178095908889941/posts/29824886597117550/",
+          "text": "270,000 THB/rai"
+        }
+      ],
+      "price_changed": false,
+      "location": {
+        "lat": 14.147976,
+        "lon": 99.676776,
+        "query": "อำเภอพนมทวน จังหวัดกาญจนบุรี",
+        "precision": "locality",
+        "display_name": "อำเภอพนมทวน, จังหวัดกาญจนบุรี, ประเทศไทย"
+      },
+      "data_points": {
+        "price": "Estimated",
+        "land_size": "Verified",
+        "location": "Estimated",
+        "frontage": "Not available",
+        "province": "Verified"
+      }
+    },
+    {
+      "id": "facebook-group:29824273480512195",
+      "source": "Facebook group",
+      "post_url": "https://www.facebook.com/groups/7178095908889941/posts/29824273480512195/",
+      "post_date": "2026-11-28",
+      "first_seen_date": "2026-11-28",
+      "repost_urls": [],
+      "captured_on": "2026-11-30",
+      "group": {
+        "id": "7178095908889941",
+        "name": "ขาย-ซื้อ : ปั๊มน้ำมัน ทั่วไทย",
+        "url": "https://www.facebook.com/groups/7178095908889941/"
+      },
+      "title": "Gas station business for sale (main road, 7-Eleven, Amazon, KFC) – Kanchanaburi",
+      "description": "ขายกิจการปั๊มน้ำมัน ถนนเส้นหลัก เซเว่น อเมซอน เคเอฟซี เนื้อที่ทั้งหมดประมาณ 2 ไร่ จ.กาญจนบุรี",
+      "capture_notes": [],
+      "deal_type": "sale",
+      "listing_type": "sale",
+      "property_type": "gas station business",
+      "province_th": "กาญจนบุรี",
+      "province_en": "Kanchanaburi",
+      "province_status": "verified",
+      "district": null,
+      "subdistrict": null,
+      "road": null,
+      "location_text": null,
+      "area": {
+        "sqm": 3200,
+        "rai": 2,
+        "display": "2 rai (3,200 sqm)",
+        "approximate": true,
+        "raw": "~2 ไร่"
+      },
+      "frontage_m": null,
+      "frontage_note": null,
+      "price": {
+        "total": null,
+        "total_status": "unavailable",
+        "per_rai": null,
+        "lease_monthly": null,
+        "negotiable": false,
+        "raw": null,
+        "note": "No asking price in the post."
+      },
+      "price_history": [],
+      "price_changed": false,
+      "location": {
+        "lat": null,
+        "lon": null,
+        "reason": "The post names only the province. Province-only addresses are not geocoded (same rule as other sources)."
+      },
+      "data_points": {
+        "price": "Not available",
+        "land_size": "Estimated",
+        "location": "Not available",
+        "frontage": "Not available",
+        "province": "Verified"
+      }
+    },
+    {
+      "id": "facebook-group:29823867173886159",
+      "source": "Facebook group",
+      "post_url": "https://www.facebook.com/groups/7178095908889941/posts/29823867173886159/",
+      "post_date": "2026-11-28",
+      "first_seen_date": "2026-11-28",
+      "repost_urls": [],
+      "captured_on": "2026-11-30",
+      "group": {
+        "id": "7178095908889941",
+        "name": "ขาย-ซื้อ : ปั๊มน้ำมัน ทั่วไทย",
+        "url": "https://www.facebook.com/groups/7178095908889941/"
+      },
+      "title": "Beachfront land for sale – Chum Kho, Pathio, Chumphon",
+      "description": "ขายที่ดินติดทะเล หาดส่วนตัว ยกแปลง ไม่แบ่ง เนื้อที่ 18ไร่30ตรว ไร่ละ3.2ล้าน เหมาะสร้างโรงแรม รีสอร์ทร้านกาแฟ อ่าวไข่เน่า ใกล้สนามบินชุมพร ต.ชุมโค อ.ปะทิว ชุมพร",
+      "capture_notes": [],
+      "deal_type": "sale",
+      "listing_type": "sale",
+      "property_type": "beachfront land",
+      "province_th": "ชุมพร",
+      "province_en": "Chumphon",
+      "province_status": "verified",
+      "district": "ปะทิว",
+      "subdistrict": "ชุมโค",
+      "road": null,
+      "location_text": null,
+      "area": {
+        "sqm": 28920,
+        "rai": 18.075,
+        "display": "18 rai 30 sq wah (28,920 sqm)",
+        "approximate": false,
+        "raw": "18 ไร่ 30 ตร.วา"
+      },
+      "frontage_m": null,
+      "frontage_note": null,
+      "price": {
+        "total": 57840000,
+        "total_status": "estimated",
+        "per_rai": 3200000,
+        "lease_monthly": null,
+        "negotiable": false,
+        "raw": "3.2M THB/rai",
+        "total_note": "3,200,000 THB/rai stated × 18.075 rai stated = estimated total; the seller did not state a total."
+      },
+      "price_history": [
+        {
+          "date": "2026-11-28",
+          "post_url": "https://www.facebook.com/groups/7178095908889941/posts/29823867173886159/",
+          "text": "3.2M THB/rai"
+        }
+      ],
+      "price_changed": false,
+      "location": {
+        "lat": 10.866864,
+        "lon": 99.345274,
+        "query": "ตำบลชุมโค อำเภอปะทิว จังหวัดชุมพร",
+        "precision": "locality",
+        "display_name": "มาบอำมฤต, ชุมโค, อำเภอปะทิว, จังหวัดชุมพร, ประเทศไทย"
+      },
+      "data_points": {
+        "price": "Estimated",
+        "land_size": "Verified",
+        "location": "Estimated",
+        "frontage": "Not available",
+        "province": "Verified"
+      }
+    },
+    {
+      "id": "facebook-group:29823636000575943",
+      "source": "Facebook group",
+      "post_url": "https://www.facebook.com/groups/7178095908889941/posts/29823636000575943/",
+      "post_date": "2026-11-28",
+      "first_seen_date": "2026-11-18",
+      "repost_urls": [
+        "https://www.facebook.com/groups/7178095908889941/posts/29764410183165192/",
+        "https://www.facebook.com/groups/7178095908889941/posts/29738918519047692/",
+        "https://www.facebook.com/groups/7178095908889941/posts/29697926359813575/"
+      ],
+      "captured_on": "2026-11-30",
+      "group": {
+        "id": "7178095908889941",
+        "name": "ขาย-ซื้อ : ปั๊มน้ำมัน ทั่วไทย",
+        "url": "https://www.facebook.com/groups/7178095908889941/"
+      },
+      "title": "PT gas station with land for sale – Hwy 24, Nong Bot, Nang Rong, Buri Ram",
+      "description": "ขายสถานีบริการน้ำมัน PT พร้อมที่ดิน 7.5 ไร่ ทำเลติดทางหลวงหมายเลข 24 ต.หนองโบสถ์ อ.นางรอง จ.บุรีรัมย์ เสนอขาย 68,000,000 บาท (ต่อรองได้) 3 แท่นจ่าย 6 ตู้จ่าย ยอดจำหน่าย ~400,000 ลิตร/เดือน ร้านกาแฟ PunThai Coffee ระบบ POS Fleet Card อาคารสำนักงานและอาคารเพิ่มเติม 7 ห้อง ~300 ตร.ม. เนื้อที่ดินรวม ~7.5 ไร่\n\nAlso posted: PT with land 7.5 rai sell 68 million baht. Along highway No. 24, Buriram. 3 counters/6 dispensers, ~400,000 L/month, PunThai Coffee, Fleet Card, office building + 7 rooms, total 300 sqm. Negotiable. (Thai: ขายกิจการสถานีบริการน้ำมัน PT พร้อมที่ดิน 7.5 ไร่ ติดทางหลวงหมายเลข 24 ต.หนองโบสถ์ อ.นางรอง จ.บุรีรัมย์ ราคา 68 ล้านบาท)",
+      "capture_notes": [
+        "Long post: text truncated in the capture.",
+        "English reading of the post captured by hand; the original may be in Thai."
+      ],
+      "deal_type": "sale",
+      "listing_type": "sale",
+      "property_type": "gas station (PT)",
+      "province_th": "บุรีรัมย์",
+      "province_en": "Buri Ram",
+      "province_status": "verified",
+      "district": "นางรอง",
+      "subdistrict": "หนองโบสถ์",
+      "road": "ทางหลวงหมายเลข 24",
+      "location_text": null,
+      "area": {
+        "sqm": 12000,
+        "rai": 7.5,
+        "display": "7 rai 2 ngan (12,000 sqm)",
+        "approximate": true,
+        "raw": "~7.5 ไร่"
+      },
+      "frontage_m": null,
+      "frontage_note": null,
+      "price": {
+        "total": 68000000,
+        "total_status": "verified",
+        "per_rai": null,
+        "lease_monthly": null,
+        "negotiable": true,
+        "raw": "68,000,000 THB (negotiable)"
+      },
+      "price_history": [
+        {
+          "date": "2026-11-21",
+          "post_url": "https://www.facebook.com/groups/7178095908889941/posts/29738918519047692/",
+          "text": "68,000,000 THB (negotiable)"
+        },
+        {
+          "date": "2026-11-23",
+          "post_url": "https://www.facebook.com/groups/7178095908889941/posts/29764410183165192/",
+          "text": "68,000,000 THB (negotiable)"
+        },
+        {
+          "date": "2026-11-28",
+          "post_url": "https://www.facebook.com/groups/7178095908889941/posts/29823636000575943/",
+          "text": "68,000,000 THB (negotiable)"
+        }
+      ],
+      "price_changed": false,
+      "location": {
+        "lat": 14.729468,
+        "lon": 102.805564,
+        "query": "ตำบลหนองโบสถ์ อำเภอนางรอง จังหวัดบุรีรัมย์",
+        "precision": "locality",
+        "display_name": "องค์การบริหารส่วนตำบล บ้านสิงห์, ถนนประจันตเขต, นางรอง, หนองโบสถ์, อำเภอนางรอง, จังหวัดบุรีรัมย์, 31110, ประเทศไทย"
+      },
+      "data_points": {
+        "price": "Verified",
+        "land_size": "Estimated",
+        "location": "Estimated",
+        "frontage": "Not available",
+        "province": "Verified"
+      }
+    },
+    {
+      "id": "facebook-group:29815724954700381",
+      "source": "Facebook group",
+      "post_url": "https://www.facebook.com/groups/7178095908889941/posts/29815724954700381/",
+      "post_date": "2026-11-27",
+      "first_seen_date": "2026-11-17",
+      "repost_urls": [
+        "https://www.facebook.com/groups/7178095908889941/posts/29686693290936882/"
+      ],
+      "captured_on": "2026-11-30",
+      "group": {
+        "id": "7178095908889941",
+        "name": "ขาย-ซื้อ : ปั๊มน้ำมัน ทั่วไทย",
+        "url": "https://www.facebook.com/groups/7178095908889941/"
+      },
+      "title": "Gas station for sale – Mo Thai, Chaiya, Surat Thani",
+      "description": "ขายปั้มน้ำมัน เนื้อที่ 2 ไร่ครึ่ง + ร้านกาแฟ พิกัด ตำบลโมถ่าย อ.ไชยา จ.สุราษฎร์ธานี ราคา 15 ล้าน (ต่อรองได้ค่ะ)",
+      "capture_notes": [],
+      "deal_type": "sale",
+      "listing_type": "sale",
+      "property_type": "gas station",
+      "province_th": "สุราษฎร์ธานี",
+      "province_en": "Surat Thani",
+      "province_status": "verified",
+      "district": "ไชยา",
+      "subdistrict": "โมถ่าย",
+      "road": null,
+      "location_text": null,
+      "area": {
+        "sqm": 4000,
+        "rai": 2.5,
+        "display": "2 rai 2 ngan (4,000 sqm)",
+        "approximate": false,
+        "raw": "2.5 ไร่"
+      },
+      "frontage_m": null,
+      "frontage_note": null,
+      "price": {
+        "total": 15000000,
+        "total_status": "verified",
+        "per_rai": null,
+        "lease_monthly": null,
+        "negotiable": true,
+        "raw": "15,000,000 THB (negotiable)"
+      },
+      "price_history": [
+        {
+          "date": "2026-11-27",
+          "post_url": "https://www.facebook.com/groups/7178095908889941/posts/29815724954700381/",
+          "text": "15,000,000 THB (negotiable)"
+        }
+      ],
+      "price_changed": false,
+      "location": {
+        "lat": 9.444112,
+        "lon": 99.069423,
+        "query": "อำเภอไชยา จังหวัดสุราษฎร์ธานี",
+        "precision": "locality",
+        "display_name": "อำเภอไชยา, จังหวัดสุราษฎร์ธานี, 84110, ประเทศไทย"
+      },
+      "data_points": {
+        "price": "Verified",
+        "land_size": "Verified",
+        "location": "Estimated",
+        "frontage": "Not available",
+        "province": "Verified"
+      }
+    },
+    {
+      "id": "facebook-group:29814693231470220",
+      "source": "Facebook group",
+      "post_url": "https://www.facebook.com/groups/7178095908889941/posts/29814693231470220/",
+      "post_date": "2026-11-27",
+      "first_seen_date": "2026-11-27",
+      "repost_urls": [
+        "https://www.facebook.com/groups/7178095908889941/posts/29814658278140382/"
+      ],
+      "captured_on": "2026-11-30",
+      "group": {
+        "id": "7178095908889941",
+        "name": "ขาย-ซื้อ : ปั๊มน้ำมัน ทั่วไทย",
+        "url": "https://www.facebook.com/groups/7178095908889941/"
+      },
+      "title": "Operating PTT gas station (36 nozzles) for sale – northern Thailand (province not stated)",
+      "description": "ปั๊มปตท 36 หัวจ่ายขณะนี้ยังเปิดให้บริการอยู่ต้องการขายครับ\n\nAlso posted: มีใครสนใจปั๊มปตทภาคเหนือไหมครับ 36 หัวจ่ายยังเปิดให้บริการอยู่ในขณะนี้ใกล้เรือนจำตลาดสดและโรงเรียนมัธยม",
+      "capture_notes": [],
+      "deal_type": "sale",
+      "listing_type": "sale",
+      "property_type": "gas station (PTT, 36 nozzles)",
+      "province_th": null,
+      "province_en": null,
+      "province_status": "unavailable",
+      "district": null,
+      "subdistrict": null,
+      "road": null,
+      "location_text": "ภาคเหนือ (province not stated)",
+      "area": null,
+      "frontage_m": null,
+      "frontage_note": null,
+      "price": {
+        "total": null,
+        "total_status": "unavailable",
+        "per_rai": null,
+        "lease_monthly": null,
+        "negotiable": false,
+        "raw": null,
+        "note": "No asking price in the post."
+      },
+      "price_history": [],
+      "price_changed": false,
+      "location": {
+        "lat": null,
+        "lon": null,
+        "reason": "The post names no province, so no approximate pin was added."
+      },
+      "data_points": {
+        "price": "Not available",
+        "land_size": "Not available",
+        "location": "Not available",
+        "frontage": "Not available",
+        "province": "Not available"
+      }
+    },
+    {
+      "id": "facebook-group:29810897591849784",
+      "source": "Facebook group",
+      "post_url": "https://www.facebook.com/groups/7178095908889941/posts/29810897591849784/",
+      "post_date": "2026-11-27",
+      "first_seen_date": "2026-11-26",
+      "repost_urls": [
+        "https://www.facebook.com/groups/7178095908889941/posts/29803868762552667/"
+      ],
+      "captured_on": "2026-11-30",
+      "group": {
+        "id": "7178095908889941",
+        "name": "ขาย-ซื้อ : ปั๊มน้ำมัน ทั่วไทย",
+        "url": "https://www.facebook.com/groups/7178095908889941/"
+      },
+      "title": "Land with gas station, car care and restaurant for sale – Hua Na Kham, Yang Talat, Kalasin",
+      "description": "ขายด่วน ที่ดิน 8 ไร่ 332 ตรว. พร้อมกิจการ ปั๊มน้ำมัน /คาร์แคร/ร้านอาหารตามสั่ง ราคายกแปลง 12 ล้านบาท พิกัดแปลง ต.หัวนาคำ อ.ยางตลาด ติดถนน 4 เลน เส้นขอนแก่น - ยางตลาด หน้ากว้างประมาณ 190 เมตร ถมดินเสมอถนนเรียบร้อย",
+      "capture_notes": [],
+      "deal_type": "sale",
+      "listing_type": "sale",
+      "property_type": "land+gas station business",
+      "province_th": "กาฬสินธุ์",
+      "province_en": "Kalasin",
+      "province_status": "verified",
+      "district": "ยางตลาด",
+      "subdistrict": "หัวนาคำ",
+      "road": "ถนน 4 เลน ขอนแก่น-ยางตลาด",
+      "location_text": null,
+      "area": {
+        "sqm": 14128,
+        "rai": 8.83,
+        "display": "8 rai 3 ngan 32 sq wah (14,128 sqm)",
+        "approximate": false,
+        "raw": "8 ไร่ 332 ตร.วา"
+      },
+      "frontage_m": 190,
+      "frontage_note": "Approximate frontage stated in the post.",
+      "price": {
+        "total": 12000000,
+        "total_status": "verified",
+        "per_rai": null,
+        "lease_monthly": null,
+        "negotiable": false,
+        "raw": "12,000,000 THB"
+      },
+      "price_history": [
+        {
+          "date": "2026-11-26",
+          "post_url": "https://www.facebook.com/groups/7178095908889941/posts/29803868762552667/",
+          "text": "12,000,000 THB"
+        },
+        {
+          "date": "2026-11-27",
+          "post_url": "https://www.facebook.com/groups/7178095908889941/posts/29810897591849784/",
+          "text": "12,000,000 THB"
+        }
+      ],
+      "price_changed": false,
+      "location": {
+        "lat": 16.389042,
+        "lon": 103.256845,
+        "query": "ตำบลหัวนาคำ อำเภอยางตลาด จังหวัดกาฬสินธุ์",
+        "precision": "locality",
+        "display_name": "ศูนย์พัฒนาเด็กเล็กเทศบาลตำบล หัวนาคำ, ถนนศรีจันทร์, บ้านดงบัง, หัวนาคำ, อำเภอยางตลาด, จังหวัดกาฬสินธุ์, ประเทศไทย"
+      },
+      "data_points": {
+        "price": "Verified",
+        "land_size": "Verified",
+        "location": "Estimated",
+        "frontage": "Estimated",
+        "province": "Verified"
+      }
+    },
+    {
+      "id": "facebook-group:29802252912714252",
+      "source": "Facebook group",
+      "post_url": "https://www.facebook.com/groups/7178095908889941/posts/29802252912714252/",
+      "post_date": "2026-11-26",
+      "first_seen_date": "2026-11-17",
+      "repost_urls": [
+        "https://www.facebook.com/groups/7178095908889941/posts/29756011400671737/",
+        "https://www.facebook.com/groups/7178095908889941/posts/29686353974304147/"
+      ],
+      "captured_on": "2026-11-30",
+      "group": {
+        "id": "7178095908889941",
+        "name": "ขาย-ซื้อ : ปั๊มน้ำมัน ทั่วไทย",
+        "url": "https://www.facebook.com/groups/7178095908889941/"
+      },
+      "title": "Licensed oil depot (5 × 2M L tanks) for sale – Tha Chalom, Samut Sakhon",
+      "description": "#ขายคลังน้ำมัน ขายคลังน้ำมันเนื้อที่7ไร่มีอาคารที่ทำการและแทงค์จุน้ำมัน5แทงค์แทงค์ละ2ล้านลิตรรวม10ล้านลิตรมีใบประกอบการอยู่ท่าฉลอมสมุทรสาคร ขอนายทุนพร้อมซื้อเท่านั้น",
+      "capture_notes": [],
+      "deal_type": "sale",
+      "listing_type": "sale",
+      "property_type": "oil depot (5 tanks x 2M L)",
+      "province_th": "สมุทรสาคร",
+      "province_en": "Samut Sakhon",
+      "province_status": "verified",
+      "district": null,
+      "subdistrict": "ท่าฉลอม",
+      "road": null,
+      "location_text": "ท่าฉลอม",
+      "area": {
+        "sqm": 11200,
+        "rai": 7,
+        "display": "7 rai (11,200 sqm)",
+        "approximate": false,
+        "raw": "7 ไร่"
+      },
+      "frontage_m": null,
+      "frontage_note": null,
+      "price": {
+        "total": null,
+        "total_status": "unavailable",
+        "per_rai": null,
+        "lease_monthly": null,
+        "negotiable": false,
+        "raw": null,
+        "note": "No asking price in the post."
+      },
+      "price_history": [],
+      "price_changed": false,
+      "location": {
+        "lat": 13.536697,
+        "lon": 100.270536,
+        "query": "ตำบลท่าฉลอม จังหวัดสมุทรสาคร",
+        "precision": "locality",
+        "display_name": "ตำบลท่าฉลอม, เทศบาลนครสมุทรสาคร, อำเภอเมืองสมุทรสาคร, จังหวัดสมุทรสาคร, ประเทศไทย"
+      },
+      "data_points": {
+        "price": "Not available",
+        "land_size": "Verified",
+        "location": "Estimated",
+        "frontage": "Not available",
+        "province": "Verified"
+      }
+    },
+    {
+      "id": "facebook-group:29787501347522742",
+      "source": "Facebook group",
+      "post_url": "https://www.facebook.com/groups/7178095908889941/posts/29787501347522742/",
+      "post_date": "2026-11-25",
+      "first_seen_date": "2026-11-25",
+      "repost_urls": [],
+      "captured_on": "2026-11-30",
+      "group": {
+        "id": "7178095908889941",
+        "name": "ขาย-ซื้อ : ปั๊มน้ำมัน ทั่วไทย",
+        "url": "https://www.facebook.com/groups/7178095908889941/"
+      },
+      "title": "Shell gas station with land for sale – Lat Krabang, Bangkok",
+      "description": "ขายที่ดินพร้อมกิจการ ปั๊มน้ำมัน Shell อยู่เขตลาดกระบัง กทม. เปิดมาแล้ว 7 ปีกว่า ที่ดิน 4 ไร่ 160 ตารางวา ราคาขายพร้อมสัญญากับเชลล์ 190 ล้าน ใกล้นิคมลาดกระบัง ICD สนามบินสุวรรณภูมิ ยอดขายน้ำมัน 400,000 ลิตร/เดือน รายได้ศูนย์เปลี่ยนถ่ายน้ำมัน 400,000+/เดือน ค่าเช่าร้านค้าในปั๊ม 86,000/เดือน ตู้จ่าย 32 มือจ่าย ถังใต้ดิน 4 ใบ รวม 160,000 ลิตร",
+      "capture_notes": [
+        "Long post: text truncated in the capture."
+      ],
+      "deal_type": "sale",
+      "listing_type": "sale",
+      "property_type": "gas station (Shell) + land",
+      "province_th": "กรุงเทพมหานคร",
+      "province_en": "Bangkok",
+      "province_status": "verified",
+      "district": "ลาดกระบัง",
+      "subdistrict": null,
+      "road": null,
+      "location_text": null,
+      "area": {
+        "sqm": 7040,
+        "rai": 4.4,
+        "display": "4 rai 1 ngan 60 sq wah (7,040 sqm)",
+        "approximate": false,
+        "raw": "4 ไร่ 160 ตร.วา"
+      },
+      "frontage_m": null,
+      "frontage_note": null,
+      "price": {
+        "total": 190000000,
+        "total_status": "verified",
+        "per_rai": null,
+        "lease_monthly": null,
+        "negotiable": false,
+        "raw": "190,000,000 THB"
+      },
+      "price_history": [
+        {
+          "date": "2026-11-25",
+          "post_url": "https://www.facebook.com/groups/7178095908889941/posts/29787501347522742/",
+          "text": "190,000,000 THB"
+        }
+      ],
+      "price_changed": false,
+      "location": {
+        "lat": 13.722349,
+        "lon": 100.752864,
+        "query": "เขตลาดกระบัง กรุงเทพมหานคร",
+        "precision": "locality",
+        "display_name": "เขตลาดกระบัง, กรุงเทพมหานคร, 10520, ประเทศไทย"
+      },
+      "data_points": {
+        "price": "Verified",
+        "land_size": "Verified",
+        "location": "Estimated",
+        "frontage": "Not available",
+        "province": "Verified"
+      }
+    },
+    {
+      "id": "facebook-group:29787171460889064",
+      "source": "Facebook group",
+      "post_url": "https://www.facebook.com/groups/7178095908889941/posts/29787171460889064/",
+      "post_date": "2026-11-25",
+      "first_seen_date": "2026-11-14",
+      "repost_urls": [
+        "https://www.facebook.com/groups/7178095908889941/posts/29764737083132502/",
+        "https://www.facebook.com/groups/7178095908889941/posts/29714773621462182/",
+        "https://www.facebook.com/groups/7178095908889941/posts/29648829864723225/"
+      ],
+      "captured_on": "2026-11-30",
+      "group": {
+        "id": "7178095908889941",
+        "name": "ขาย-ซื้อ : ปั๊มน้ำมัน ทั่วไทย",
+        "url": "https://www.facebook.com/groups/7178095908889941/"
+      },
+      "title": "Land with gas station business for sale – AH1, Tha Sut, Mueang Chiang Rai",
+      "description": "ขออนุญาต admin ขายที่ดินพร้อมกิจการปั๊มน้ำมันเนื้อที่ 8 ไร่ 90 ตารางวาติดถนนสายเอเชีย 1 เชียงรายแม่จันแม่สายขายราคา 37 ล้านบาทอยู่ไม่ไกลวิทยาลัยแม่ฟ้าหลวง\n\nAlso posted: ขายที่ดินพร้อมกิจการปั๊มน้ำมันติดถนนสายเอเชีย 1 เชียงราย แม่จัน แม่สาย เนื้อที่ 8 ไร่ 90 ตารางวา ตำบลท่าสุด อำเภอเมืองเชียงราย จังหวัดเชียงราย ขายราคา 37 ล้านบาท",
+      "capture_notes": [],
+      "deal_type": "sale",
+      "listing_type": "sale",
+      "property_type": "land+gas station business",
+      "province_th": "เชียงราย",
+      "province_en": "Chiang Rai",
+      "province_status": "verified",
+      "district": "เมืองเชียงราย",
+      "subdistrict": "ท่าสุด",
+      "road": "ถนนสายเอเชีย 1",
+      "location_text": null,
+      "area": {
+        "sqm": 13160,
+        "rai": 8.225,
+        "display": "8 rai 90 sq wah (13,160 sqm)",
+        "approximate": false,
+        "raw": "8 ไร่ 90 ตร.วา"
+      },
+      "frontage_m": null,
+      "frontage_note": null,
+      "price": {
+        "total": 37000000,
+        "total_status": "verified",
+        "per_rai": null,
+        "lease_monthly": null,
+        "negotiable": false,
+        "raw": "37,000,000 THB"
+      },
+      "price_history": [
+        {
+          "date": "2026-11-23",
+          "post_url": "https://www.facebook.com/groups/7178095908889941/posts/29764737083132502/",
+          "text": "37,000,000 THB"
+        },
+        {
+          "date": "2026-11-25",
+          "post_url": "https://www.facebook.com/groups/7178095908889941/posts/29787171460889064/",
+          "text": "37,000,000 THB"
+        }
+      ],
+      "price_changed": false,
+      "location": {
+        "lat": 20.13325,
+        "lon": 99.862895,
+        "query": "ตำบลท่าสุด อำเภอเมืองเชียงราย จังหวัดเชียงราย",
+        "precision": "locality",
+        "display_name": "อบต.แม่จัน อำเภอแม่จัน จังหวัดเชียงราย, ถนนพหลโยธิน, อำเภอแม่จัน, ท่าสุด, อำเภอเมืองเชียงราย, จังหวัดเชียงราย, ประเทศไทย"
+      },
+      "data_points": {
+        "price": "Verified",
+        "land_size": "Verified",
+        "location": "Estimated",
+        "frontage": "Not available",
+        "province": "Verified"
+      }
+    },
+    {
+      "id": "facebook-group:29776333028639574",
+      "source": "Facebook group",
+      "post_url": "https://www.facebook.com/groups/7178095908889941/posts/29776333028639574/",
+      "post_date": "2026-11-24",
+      "first_seen_date": "2026-11-24",
+      "repost_urls": [],
+      "captured_on": "2026-11-30",
+      "group": {
+        "id": "7178095908889941",
+        "name": "ขาย-ซื้อ : ปั๊มน้ำมัน ทั่วไทย",
+        "url": "https://www.facebook.com/groups/7178095908889941/"
+      },
+      "title": "Gas station structure takeover (เซ้ง) – Bang Kung, Si Maha Phot, Prachin Buri",
+      "description": "เซ้งโครงสร้างรวม เนื่องจากหมดสัญญาเช่าที่ดิน -ถังฝังดิน 6ใบบรรจุ16,000ล. -ตู้จ่าย4ตู้ -ป้ายราคา+ทางเข้า/ออก -โครงหลังคาเหล็ก -อุปกรณ์อื่นๆ ราคาตามตกลง ติดต่อทางIbเฟส (location tag: บ้านบางกุ้ง ศรีมหาโพธิ์ ปราจีนบุรี)",
+      "capture_notes": [],
+      "deal_type": "takeover",
+      "listing_type": "sale",
+      "property_type": "gas station equipment/structure (land lease ended)",
+      "province_th": "ปราจีนบุรี",
+      "province_en": "Prachin Buri",
+      "province_status": "verified",
+      "district": "ศรีมหาโพธิ์",
+      "subdistrict": "บางกุ้ง",
+      "road": null,
+      "location_text": null,
+      "area": null,
+      "frontage_m": null,
+      "frontage_note": null,
+      "price": {
+        "total": null,
+        "total_status": "unavailable",
+        "per_rai": null,
+        "lease_monthly": null,
+        "negotiable": true,
+        "raw": "negotiable",
+        "note": "No figure in the post (“negotiable”)."
+      },
+      "price_history": [],
+      "price_changed": false,
+      "location": {
+        "lat": 13.87623,
+        "lon": 101.534141,
+        "query": "อำเภอศรีมหาโพธิ์ จังหวัดปราจีนบุรี",
+        "precision": "locality",
+        "display_name": "อำเภอศรีมหาโพธิ, จังหวัดปราจีนบุรี, 25140, ประเทศไทย"
+      },
+      "data_points": {
+        "price": "Not available",
+        "land_size": "Not available",
+        "location": "Estimated",
+        "frontage": "Not available",
+        "province": "Verified"
+      }
+    },
+    {
+      "id": "facebook-group:29757519597187584",
+      "source": "Facebook group",
+      "post_url": "https://www.facebook.com/groups/7178095908889941/posts/29757519597187584/",
+      "post_date": "2026-11-22",
+      "first_seen_date": "2026-11-22",
+      "repost_urls": [],
+      "captured_on": "2026-11-30",
+      "group": {
+        "id": "7178095908889941",
+        "name": "ขาย-ซื้อ : ปั๊มน้ำมัน ทั่วไทย",
+        "url": "https://www.facebook.com/groups/7178095908889941/"
+      },
+      "title": "Caltex gas station with land for sale or rent – Chai Buri, Surat Thani",
+      "description": "Urgent!! 3% brokerage fee. Sale or rent Caltex gas station business with land, good location. Location: next to Chaiburi Pithaya School, Chaiburi (Chai Buri) district, Surat Thani. Land 2 rai 2 ngan [as written 'specify number of 2 rai/2 jobs']. 30 fuel dispensers. Oil racks/tank excellent condition. Selling 19,000,000 baht; rent 70,000 baht/month. Negotiable.",
+      "capture_notes": [
+        "English reading of the post captured by hand; the original may be in Thai."
+      ],
+      "deal_type": "both",
+      "listing_type": "both",
+      "property_type": "gas station (Caltex)",
+      "province_th": "สุราษฎร์ธานี",
+      "province_en": "Surat Thani",
+      "province_status": "verified",
+      "district": "ชัยบุรี",
+      "subdistrict": null,
+      "road": null,
+      "location_text": null,
+      "area": {
+        "sqm": 4000,
+        "rai": 2.5,
+        "display": "2 rai 2 ngan (4,000 sqm)",
+        "approximate": false,
+        "raw": "2 ไร่ 2 งาน"
+      },
+      "frontage_m": null,
+      "frontage_note": null,
+      "price": {
+        "total": 19000000,
+        "total_status": "verified",
+        "per_rai": null,
+        "lease_monthly": 70000,
+        "negotiable": false,
+        "raw": "sale 19,000,000 THB; rent 70,000 THB/month"
+      },
+      "price_history": [
+        {
+          "date": "2026-11-22",
+          "post_url": "https://www.facebook.com/groups/7178095908889941/posts/29757519597187584/",
+          "text": "sale 19,000,000 THB; rent 70,000 THB/month"
+        }
+      ],
+      "price_changed": false,
+      "location": {
+        "lat": 8.458716,
+        "lon": 99.071282,
+        "query": "อำเภอชัยบุรี จังหวัดสุราษฎร์ธานี",
+        "precision": "locality",
+        "display_name": "อำเภอชัยบุรี, จังหวัดสุราษฎร์ธานี, 84350, ประเทศไทย"
+      },
+      "data_points": {
+        "price": "Verified",
+        "land_size": "Verified",
+        "location": "Estimated",
+        "frontage": "Not available",
+        "province": "Verified"
+      }
+    },
+    {
+      "id": "facebook-group:29734415026164708",
+      "source": "Facebook group",
+      "post_url": "https://www.facebook.com/groups/7178095908889941/posts/29734415026164708/",
+      "post_date": "2026-11-21",
+      "first_seen_date": "2026-11-21",
+      "repost_urls": [],
+      "captured_on": "2026-11-30",
+      "group": {
+        "id": "7178095908889941",
+        "name": "ขาย-ซื้อ : ปั๊มน้ำมัน ทั่วไทย",
+        "url": "https://www.facebook.com/groups/7178095908889941/"
+      },
+      "title": "Vacant land for sale near Udon Thani Airport / Big C Nadi – Udon Thani",
+      "description": "Selling vacant land in prime location, 8 rai, 3.5 million baht per rai (ready to build). 2.5 km from Udon Thani International Airport, 550 m from main road behind Big C Nadi. Frontage up to 95 m.",
+      "capture_notes": [
+        "English reading of the post captured by hand; the original may be in Thai."
+      ],
+      "deal_type": "sale",
+      "listing_type": "sale",
+      "property_type": "land",
+      "province_th": "อุดรธานี",
+      "province_en": "Udon Thani",
+      "province_status": "verified",
+      "district": null,
+      "subdistrict": null,
+      "road": null,
+      "location_text": "near Udon Thani Airport / Big C Nadi",
+      "area": {
+        "sqm": 12800,
+        "rai": 8,
+        "display": "8 rai (12,800 sqm)",
+        "approximate": false,
+        "raw": "8 rai"
+      },
+      "frontage_m": 95,
+      "frontage_note": "Frontage stated in the post.",
+      "price": {
+        "total": 28000000,
+        "total_status": "estimated",
+        "per_rai": 3500000,
+        "lease_monthly": null,
+        "negotiable": false,
+        "raw": "3.5M THB/rai",
+        "total_note": "3,500,000 THB/rai stated × 8 rai stated = estimated total; the seller did not state a total."
+      },
+      "price_history": [
+        {
+          "date": "2026-11-21",
+          "post_url": "https://www.facebook.com/groups/7178095908889941/posts/29734415026164708/",
+          "text": "3.5M THB/rai"
+        }
+      ],
+      "price_changed": false,
+      "location": {
+        "lat": null,
+        "lon": null,
+        "reason": "The post names only the province. Province-only addresses are not geocoded (same rule as other sources)."
+      },
+      "data_points": {
+        "price": "Estimated",
+        "land_size": "Verified",
+        "location": "Not available",
+        "frontage": "Verified",
+        "province": "Verified"
+      }
+    },
+    {
+      "id": "facebook-group:29724379260501618",
+      "source": "Facebook group",
+      "post_url": "https://www.facebook.com/groups/7178095908889941/posts/29724379260501618/",
+      "post_date": "2026-11-20",
+      "first_seen_date": "2026-11-15",
+      "repost_urls": [
+        "https://www.facebook.com/groups/7178095908889941/posts/29711409045131973/",
+        "https://www.facebook.com/groups/7178095908889941/posts/29697454783194066/",
+        "https://www.facebook.com/groups/7178095908889941/posts/29681884218084456/",
+        "https://www.facebook.com/groups/7178095908889941/posts/29656043914001820/"
+      ],
+      "captured_on": "2026-11-30",
+      "group": {
+        "id": "7178095908889941",
+        "name": "ขาย-ซื้อ : ปั๊มน้ำมัน ทั่วไทย",
+        "url": "https://www.facebook.com/groups/7178095908889941/"
+      },
+      "title": "Roadside land for sale – Don Faek, Nakhon Chai Si, Nakhon Pathom",
+      "description": "เจ้าของขายเอง ที่ทั้งหมด 3 ไร่ 2 งาน 71 ตารางวา แยกขาย 1 ไร่ได้ หน้าติดถนน (ส่วนติดคลองได้ 1 ไร่ 2 งาน 71 ตร.วา) ขายไร่ละ 1.7 ล้าน (ราคาตลาด 2.6 ล้าน) ต.ดอนแฝก อ.นครชัยศรี จ.นครปฐม หลังอบต. ใกล้ศาลายา M81",
+      "capture_notes": [
+        "Long post: text truncated in the capture."
+      ],
+      "deal_type": "sale",
+      "listing_type": "sale",
+      "property_type": "land",
+      "province_th": "นครปฐม",
+      "province_en": "Nakhon Pathom",
+      "province_status": "verified",
+      "district": "นครชัยศรี",
+      "subdistrict": "ดอนแฝก",
+      "road": null,
+      "location_text": null,
+      "area": {
+        "sqm": 5884,
+        "rai": 3.678,
+        "display": "3 rai 2 ngan 71 sq wah (5,884 sqm)",
+        "approximate": false,
+        "raw": "3 ไร่ 2 งาน 71 ตร.วา"
+      },
+      "frontage_m": null,
+      "frontage_note": null,
+      "price": {
+        "total": 6252600,
+        "total_status": "estimated",
+        "per_rai": 1700000,
+        "lease_monthly": null,
+        "negotiable": false,
+        "raw": "1.7M THB/rai",
+        "total_note": "1,700,000 THB/rai stated × 3.678 rai stated = estimated total; the seller did not state a total."
+      },
+      "price_history": [
+        {
+          "date": "2026-11-17",
+          "post_url": "https://www.facebook.com/groups/7178095908889941/posts/29681884218084456/",
+          "text": "1.6M THB/rai"
+        },
+        {
+          "date": "2026-11-18",
+          "post_url": "https://www.facebook.com/groups/7178095908889941/posts/29697454783194066/",
+          "text": "1.6M THB/rai"
+        },
+        {
+          "date": "2026-11-20",
+          "post_url": "https://www.facebook.com/groups/7178095908889941/posts/29724379260501618/",
+          "text": "1.7M THB/rai"
+        }
+      ],
+      "price_changed": true,
+      "location": {
+        "lat": 13.813721,
+        "lon": 100.181776,
+        "query": "อำเภอนครชัยศรี จังหวัดนครปฐม",
+        "precision": "locality",
+        "display_name": "อำเภอนครชัยศรี, จังหวัดนครปฐม, 73120, ประเทศไทย"
+      },
+      "data_points": {
+        "price": "Estimated",
+        "land_size": "Verified",
+        "location": "Estimated",
+        "frontage": "Not available",
+        "province": "Verified"
+      }
+    },
+    {
+      "id": "facebook-group:29715699014702976",
+      "source": "Facebook group",
+      "post_url": "https://www.facebook.com/groups/7178095908889941/posts/29715699014702976/",
+      "post_date": "2026-11-19",
+      "first_seen_date": "2026-11-19",
+      "repost_urls": [],
+      "captured_on": "2026-11-30",
+      "group": {
+        "id": "7178095908889941",
+        "name": "ขาย-ซื้อ : ปั๊มน้ำมัน ทั่วไทย",
+        "url": "https://www.facebook.com/groups/7178095908889941/"
+      },
+      "title": "Shell gas station (28 nozzles) with 17 rai for sale – Mittraphap Rd, Phon, Khon Kaen",
+      "description": "ขายปั้มน้ำมันแบน เชลล์ ติดถนนมิตรภาพ โคราช-ขอนแก่น อ.พล จ.ขอนแก่น ที่ดิน 17 ไร่ แบ่งทำปั้ม 6 ไร่ หน้ากว้าง 100 เมตร 28 หัวจ่าย ขายพร้อมสัญญา รายละเอียดทักแชทได้เลยครับ อยากได้ราคาเท่าไหร่เสนอได้เลยครับ ถ้าผมรับได้ผมปล่อยให้เลยครับ ไม่ต่อเล่นนะครับ เจ้าของขายเองครับ ขอบคุณครับ",
+      "capture_notes": [],
+      "deal_type": "sale",
+      "listing_type": "sale",
+      "property_type": "gas station (Shell, 28 nozzles) + land",
+      "province_th": "ขอนแก่น",
+      "province_en": "Khon Kaen",
+      "province_status": "verified",
+      "district": "พล",
+      "subdistrict": null,
+      "road": "ถนนมิตรภาพ (โคราช-ขอนแก่น)",
+      "location_text": null,
+      "area": {
+        "sqm": 27200,
+        "rai": 17,
+        "display": "17 rai (27,200 sqm)",
+        "approximate": false,
+        "raw": "17 ไร่ (แบ่งทำปั๊ม 6 ไร่)"
+      },
+      "frontage_m": 100,
+      "frontage_note": "Frontage stated in the post.",
+      "price": {
+        "total": null,
+        "total_status": "unavailable",
+        "per_rai": null,
+        "lease_monthly": null,
+        "negotiable": true,
+        "raw": "owner invites offers",
+        "note": "No figure in the post (“owner invites offers”)."
+      },
+      "price_history": [],
+      "price_changed": false,
+      "location": {
+        "lat": 15.819558,
+        "lon": 102.604403,
+        "query": "อำเภอพล จังหวัดขอนแก่น",
+        "precision": "locality",
+        "display_name": "อำเภอพล, จังหวัดขอนแก่น, 40120, ประเทศไทย"
+      },
+      "data_points": {
+        "price": "Not available",
+        "land_size": "Verified",
+        "location": "Estimated",
+        "frontage": "Verified",
+        "province": "Verified"
+      }
+    },
+    {
+      "id": "facebook-group:29658177817121763",
+      "source": "Facebook group",
+      "post_url": "https://www.facebook.com/groups/7178095908889941/posts/29658177817121763/",
+      "post_date": "2026-11-15",
+      "first_seen_date": "2026-11-15",
+      "repost_urls": [],
+      "captured_on": "2026-11-30",
+      "group": {
+        "id": "7178095908889941",
+        "name": "ขาย-ซื้อ : ปั๊มน้ำมัน ทั่วไทย",
+        "url": "https://www.facebook.com/groups/7178095908889941/"
+      },
+      "title": "Bangchak gas station for sale – Nakhon Sawan",
+      "description": "ขายปั้มบางจาก นครสวรรค์ 17ล้าน.",
+      "capture_notes": [],
+      "deal_type": "sale",
+      "listing_type": "sale",
+      "property_type": "gas station (Bangchak)",
+      "province_th": "นครสวรรค์",
+      "province_en": "Nakhon Sawan",
+      "province_status": "verified",
+      "district": null,
+      "subdistrict": null,
+      "road": null,
+      "location_text": null,
+      "area": null,
+      "frontage_m": null,
+      "frontage_note": null,
+      "price": {
+        "total": 17000000,
+        "total_status": "verified",
+        "per_rai": null,
+        "lease_monthly": null,
+        "negotiable": false,
+        "raw": "17,000,000 THB"
+      },
+      "price_history": [
+        {
+          "date": "2026-11-15",
+          "post_url": "https://www.facebook.com/groups/7178095908889941/posts/29658177817121763/",
+          "text": "17,000,000 THB"
+        }
+      ],
+      "price_changed": false,
+      "location": {
+        "lat": null,
+        "lon": null,
+        "reason": "The post names only the province. Province-only addresses are not geocoded (same rule as other sources)."
+      },
+      "data_points": {
+        "price": "Verified",
+        "land_size": "Not available",
+        "location": "Not available",
+        "frontage": "Not available",
+        "province": "Verified"
+      }
+    },
+    {
+      "id": "facebook-group:29646388318300713",
+      "source": "Facebook group",
+      "post_url": "https://www.facebook.com/groups/7178095908889941/posts/29646388318300713/",
+      "post_date": "2026-11-14",
+      "first_seen_date": "2026-11-14",
+      "repost_urls": [],
+      "captured_on": "2026-11-30",
+      "group": {
+        "id": "7178095908889941",
+        "name": "ขาย-ซื้อ : ปั๊มน้ำมัน ทั่วไทย",
+        "url": "https://www.facebook.com/groups/7178095908889941/"
+      },
+      "title": "Land leased to a PT gas station (21 years left) for sale – Pracha Uthit Rd (Bangkok, inferred)",
+      "description": "โอกาสลงทุน Passive Income ระยะยาว 21 ปี | ที่ดินพร้อมปั๊มน้ำมัน PT ริมถนนประชาอุทิศ เสนอขายที่ดินทำเลศักยภาพพร้อมสัญญาเช่าบริษัทพลังงานระดับประเทศ (PT) รับรายได้สม่ำเสมอทันทีตั้งแต่วันโอน โดยไม่ต้องบริหารจัดการเองค่ะ จุดเด่นสำหรับนักลงทุน: รายได้มั่นคง 100%: รับค่าเช่า 2 ล้านบาท++/ปี จากผู้เช่าองค์กรขนาดใหญ่ (บริษัทมหาชน) ความเสี่ยงผิดนัดชำระหนี้ต่ำมาก เติบโตชนะเงินเฟ้อ: สัญญาเช่าคงเหลือ 21 ปี พร้อมเงื่อนไขปรับขึ้นค่าเช่า +10% ทุก 5 ปี ไม่ต้องดูแลและซ่อมบำรุง: ผู้เช่าดูแลโครงสร้างและการบริหารทั้งหมด พร้อมร้านค้าครบวงจร (Max Mart, กาแฟพันธุ์ไทย, สถานีน้ำมันและก๊าซ LPG) ช่วยดึงทราฟฟิกเข้าพื้นที่ตลอดวัน ทำเล Prime Zone: เนื้อที่ 719 ตร.ว. หน้ากว้าง 34 ม. × ลึก 74 ม. ติดถนนใหญ่ประชาอุทิศ ขนาบข้างด้วย CJ และตลาดยิ่งรวย ย่านชุมชนหนาแน่น ราคาเสนอขาย: 55 ล้านบาท (ค่าใช้จ่ายวันโอนคนละครึ่ง) เฉลี่ยตารางวาละเพียง 76,xxx บาท ได้ทั้งที่ดินติดถนนใหญ่ย่านประชาอุทิศ และกระแสเงินสดระยะยาว 21 ปี หากสนใจดูรายละเอียดสัญญาเช่า หรือนัดเข้าชมพื้นที่จริง แจ้งได้เลยค่ะ",
+      "capture_notes": [],
+      "deal_type": "sale",
+      "listing_type": "sale",
+      "property_type": "land with PT gas station lease",
+      "province_th": "กรุงเทพมหานคร",
+      "province_en": "Bangkok",
+      "province_status": "estimated",
+      "district": null,
+      "subdistrict": null,
+      "road": "ถนนประชาอุทิศ",
+      "location_text": null,
+      "area": {
+        "sqm": 2876,
+        "rai": 1.798,
+        "display": "1 rai 3 ngan 19 sq wah (2,876 sqm)",
+        "approximate": false,
+        "raw": "719 ตร.วา"
+      },
+      "frontage_m": 34,
+      "frontage_note": "Frontage stated in the post.",
+      "price": {
+        "total": 55000000,
+        "total_status": "verified",
+        "per_rai": null,
+        "lease_monthly": null,
+        "negotiable": false,
+        "raw": "55,000,000 THB (rental income 2M+/yr, 21-yr PT lease remaining)"
+      },
+      "price_history": [
+        {
+          "date": "2026-11-14",
+          "post_url": "https://www.facebook.com/groups/7178095908889941/posts/29646388318300713/",
+          "text": "55,000,000 THB (rental income 2M+/yr, 21-yr PT lease remaining)"
+        }
+      ],
+      "price_changed": false,
+      "location": {
+        "lat": null,
+        "lon": null,
+        "reason": "The post names a road but no district or province, so no approximate pin was added."
+      },
+      "data_points": {
+        "price": "Verified",
+        "land_size": "Verified",
+        "location": "Not available",
+        "frontage": "Verified",
+        "province": "Estimated"
+      }
+    }
+  ]
+}
