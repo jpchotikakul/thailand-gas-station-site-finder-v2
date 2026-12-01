@@ -12,6 +12,7 @@ import {
   facebookRecordToCollectorItem,
   finalizeFacebookListing,
   groupReposts,
+  facebookPriceIsMaskedOrBudget,
   parseFacebookDealType,
   parseFacebookLandSize,
   parseFacebookPrice,
@@ -51,9 +52,21 @@ test("parseFacebookLandSize converts rai / ngan / sq wah to rai and sqm", () => 
   assert.equal(approx.rai, 7.5);
   assert.equal(approx.approximate, true);
   assert.equal(parseFacebookLandSize("ประมาณ 2 ไร่").approximate, true);
+  assert.equal(parseFacebookLandSize("มากกว่า 4 ไร่").approximate, true);
+  assert.equal(parseFacebookLandSize("มากกว่า 4 ไร่").rai, 4);
+  assert.equal(parseFacebookLandSize("4 ไร่เศษ").approximate, true);
+
+  // A "~" or a second unit inside parentheses is commentary, not the plot size.
+  const warehouse = parseFacebookLandSize("11 ไร่ 2 งาน (+โกดัง ~800 ตร.ม.)");
+  assert.equal(warehouse.rai, 11.5);
+  assert.equal(warehouse.approximate, false);
+  const conflicted = parseFacebookLandSize("1 ไร่ 81 ตร.วา (post also says '1 งาน 81 ตร.วา'; English version says ~1 rai 81 wah)");
+  assert.equal(conflicted.sqm, 1600 + 81 * 4);
+  assert.equal(conflicted.approximate, true);
 
   assert.equal(parseFacebookLandSize(""), null);
   assert.equal(parseFacebookLandSize("negotiable"), null);
+  assert.equal(parseFacebookLandSize("not stated"), null);
 });
 
 test("parseFacebookPrice reads totals, per-rai prices, rent and 'M' / ล้าน multipliers", () => {
@@ -77,6 +90,21 @@ test("parseFacebookPrice reads totals, per-rai prices, rent and 'M' / ล้า�
   assert.equal(none.total, null);
   assert.equal(none.perRai, null);
   assert.equal(none.negotiable, true);
+
+  // A masked figure and a hashtag budget hook are not asking prices.
+  for (const raw of [
+    "3x,xxx,xxx THB (masked in post)",
+    "possibly 1,800,000 THB (hook text 'มีงบ 1,800,000 บาท'; unclear)",
+    "มีงบ 1,800,000 บาท",
+  ]) {
+    const masked = parseFacebookPrice(raw);
+    assert.equal(facebookPriceIsMaskedOrBudget(raw), true, raw);
+    assert.equal(masked.total, null, raw);
+    assert.equal(masked.perRai, null, raw);
+    assert.equal(masked.leaseMonthly, null, raw);
+  }
+  assert.equal(parseFacebookPrice("5,500,000 THB").total, 5500000);
+  assert.equal(facebookPriceIsMaskedOrBudget("5,500,000 THB"), false);
 });
 
 test("parseFacebookDealType maps sale, sale-or-lease, lease and takeover (เซ้ง)", () => {
@@ -93,6 +121,10 @@ test("permalink helpers canonicalise posts and read repost notes", () => {
   assert.equal(canonicalFacebookPermalink(`${url("42")}?__cft__=abc#x`), url("42"));
   assert.equal(repostTarget(`repost of ${url("99")} (Surat Thani pump 13.5M)`, G), url("99"));
   assert.equal(repostTarget("repost of 29810897591849784", G), url("29810897591849784"));
+  assert.equal(repostTarget("updated re-post of https://www.facebook.com/groups/7178095908889941/posts/29715699014702976/ (frontage 109 m now)", G), url("29715699014702976"));
+  assert.equal(repostTarget(`earlier post of same listing as ${url("29852165064389703")}`, G), url("29852165064389703"));
+  const other = "https://www.facebook.com/groups/211553329541456/posts/2035362247160546/";
+  assert.equal(repostTarget(`repost of ${other} (cross-group)`, G), other);
   assert.equal(repostTarget("repost", G), null);
   assert.equal(repostTarget("", G), null);
 });
@@ -139,6 +171,21 @@ test("groupReposts collapses linked, bare and reworded reposts and keeps the new
   assert.deepEqual(byPrimary["280"], ["280", "250"]);
   assert.deepEqual(byPrimary["150"], ["150", "120"]);
   assert.deepEqual(byPrimary["110"], ["110"]);
+});
+
+test("groupReposts joins a cross-group repost and a same-listing note onto the newest post", () => {
+  const original = { permalink: url("29724379260501618"), post_date_iso: "2026-11-20", province: "นครปฐม", land_size: "3 ไร่", price: "1.7M THB/rai", full_text: "เจ้าของขายเอง ที่ดินนครปฐม ขายไร่ละ 1.7 ล้าน ต.ดอนแฝก" };
+  const earlier = { permalink: url("29602847709321441"), post_date_iso: "2026-11-11", full_text: "แปลงร้อยเอ็ด 5 ไร่ 3 งาน 39 ตรว", note: `earlier post of same listing as ${url("29852165064389703")}` };
+  const later = { permalink: url("29852165064389703"), post_date_iso: "2026-11-30", full_text: "5 ไร่ 3 งาน 39 ตรว ต.วังสามัคคี อ.โพนทอง ร้อยเอ็ด", price: "3,600,000 THB" };
+  const cross = { permalink: "https://www.facebook.com/groups/211553329541456/posts/2035019210528183/", post_date_iso: "2026-11-30", note: `repost of ${url("29724379260501618")} (cross-group)` };
+  const groups = groupReposts([original, earlier, later, cross], { groupId: G });
+  assert.equal(groups.length, 2);
+  const pathom = groups.find((g) => g.posts.some((p) => facebookPostId(p.permalink) === "29724379260501618"));
+  assert.equal(facebookPostId(pathom.primary.permalink), "2035019210528183");
+  assert.equal(pathom.posts.length, 2);
+  const roiEt = groups.find((g) => g.posts.some((p) => facebookPostId(p.permalink) === "29852165064389703"));
+  assert.equal(facebookPostId(roiEt.primary.permalink), "29852165064389703");
+  assert.equal(roiEt.posts.length, 2);
 });
 
 test("groupReposts honours hand-made links and never merges unrelated posts", () => {
@@ -295,7 +342,48 @@ test("docs/data/facebook-listings.json is redacted, deduplicated and inside Thai
       assert.equal(r.price.total, Math.round(r.price.per_rai * r.area.rai));
     }
     assert.match(r.post_date, /^\d{4}-\d{2}-\d{2}$/);
+    if (!r.district && !r.subdistrict) {
+      assert.equal(r.location.lat, null, `${r.id} is province-only or road-only and must not have a pin`);
+    }
   }
+
+  assert.equal(snapshot.meta.post_date_range.from, "2026-11-01");
+  assert.equal(snapshot.meta.post_date_range.to, "2026-11-30");
+  assert.ok(snapshot.meta.groups.some((g) => g.id === "7178095908889941"));
+  assert.ok(snapshot.meta.groups.some((g) => g.id === "211553329541456"));
+  assert.ok(rows.some((r) => [r.post_url, ...r.repost_urls].some((u) => u.includes("/groups/211553329541456/"))));
+
+  const shell = rows.find((r) => /Phon, Khon Kaen/.test(r.title));
+  assert.equal(shell.price.total, 50000000);
+  assert.equal(shell.frontage_m, 109);
+  assert.ok(shell.price_history.some((h) => h.text.includes("50,000,000")));
+
+  const nonDaeng = rows.find((r) => /Non Daeng/.test(r.title));
+  assert.equal(nonDaeng.price.total, null);
+  assert.equal(nonDaeng.price.per_rai, null);
+  assert.ok(nonDaeng.location.lat != null);
+
+  const sichon = rows.find((r) => /Sichon/.test(r.title));
+  assert.equal(sichon.price.total, null);
+  assert.equal(sichon.price.lease_monthly, null);
+
+  const km184 = rows.find((r) => /km 184/.test(r.title));
+  assert.equal(km184.location.lat, null);
+  assert.equal(km184.area.rai, 11.5);
+  assert.equal(km184.price.per_rai, 4000000);
+  assert.equal(km184.price.total_status, "estimated");
+  assert.equal(km184.price.total, 46000000);
+
+  const chiangRai = rows.find((r) => /Chiang Rai/.test(r.title));
+  assert.match(chiangRai.description, /vacant land/);
+
+  for (const titlePart of ["LPG bottling", "Beachfront resort", "Orchard land", "Klai, Tha Sala"]) {
+    assert.ok(rows.some((r) => r.title.includes(titlePart)), `missing borderline or new listing: ${titlePart}`);
+  }
+
+  const pathom = rows.find((r) => /Don Faek/.test(r.title));
+  assert.equal(pathom.price.per_rai, 1700000);
+  assert.equal(pathom.price_changed, true);
 
   const enriched = buildFacebookListings(snapshot, enrich);
   assert.equal(enriched.length, rows.length);

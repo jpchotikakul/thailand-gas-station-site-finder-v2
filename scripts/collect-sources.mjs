@@ -169,7 +169,7 @@ async function main() {
     Thaihometown: "Public Thai-language land listings with area, price, and Google Maps coordinates.",
     "Krungthai NPA": "Public Krungthai NPA search for vacant, agricultural, industrial, and development land (searchAll JSON, with the property detail link).",
     "SAM NPA": "Public SAM NPA search form for vacant land and petrol stations (list plus map layout).",
-    [FACEBOOK_SOURCE]: "One-off manual, read-only snapshot of a public Facebook group (docs/data/facebook-listings.json). Not scraped by this job. No names, phone numbers, LINE IDs or photos; pins are approximate district centroids.",
+    [FACEBOOK_SOURCE]: "One-off manual, read-only snapshot of public Facebook groups (docs/data/facebook-listings.json). Not scraped by this job. No names, phone numbers, LINE IDs or photos; pins are approximate district centroids.",
   };
 
   const sanity = evaluateCollectSanity({

@@ -32,11 +32,28 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
 const USER_AGENT = "ThailandGasStationSiteFinder/1.0 (+https://github.com/jpchotikakul/thailand-gas-station-site-finder-v2)";
 
-const GROUP = {
-  id: "7178095908889941",
-  name: "ขาย-ซื้อ : ปั๊มน้ำมัน ทั่วไทย",
-  url: "https://www.facebook.com/groups/7178095908889941/",
+const PRIMARY_GROUP_ID = "7178095908889941";
+
+const GROUPS = {
+  "7178095908889941": {
+    id: "7178095908889941",
+    name: "ขาย-ซื้อ : ปั๊มน้ำมัน ทั่วไทย",
+    url: "https://www.facebook.com/groups/7178095908889941/",
+  },
+  "211553329541456": {
+    id: "211553329541456",
+    name: "ผู้ประกอบการ ปั๊มน้ำมันไทย",
+    url: "https://www.facebook.com/groups/211553329541456/",
+  },
 };
+
+function groupFromPermalink(permalink) {
+  const m = String(permalink || "").match(/facebook\.com\/groups\/(\d+)\//);
+  const known = m && GROUPS[m[1]];
+  if (known) return known;
+  if (!m) return GROUPS[PRIMARY_GROUP_ID];
+  return { id: m[1], name: null, url: `https://www.facebook.com/groups/${m[1]}/` };
+}
 
 const PROVINCES = {
   "สุราษฎร์ธานี": "Surat Thani",
@@ -52,6 +69,12 @@ const PROVINCES = {
   "นครปฐม": "Nakhon Pathom",
   "ขอนแก่น": "Khon Kaen",
   "นครสวรรค์": "Nakhon Sawan",
+  "ร้อยเอ็ด": "Roi Et",
+  "ตราด": "Trat",
+  "นครราชสีมา": "Nakhon Ratchasima",
+  "นครศรีธรรมราช": "Nakhon Si Thammarat",
+  "อุตรดิตถ์": "Uttaradit",
+  "อุบลราชธานี": "Ubon Ratchathani",
 };
 
 /**
@@ -85,9 +108,27 @@ const POST_FACTS = {
   "29734415026164708": { title: "Vacant land for sale near Udon Thani Airport / Big C Nadi – Udon Thani" },
   "29724379260501618": { title: "Roadside land for sale – Don Faek, Nakhon Chai Si, Nakhon Pathom" },
   "29715699014702976": { title: "Shell gas station (28 nozzles) with 17 rai for sale – Mittraphap Rd, Phon, Khon Kaen" },
+  // 5 Nov post states 50,000,000 THB and 109 m. The 19 Nov post (newer, no figure) says 100 m
+  // and invites offers; the note on the 5 Nov post calls 109 m the current frontage.
+  "29514584118147801": { title: "Shell gas station (28 nozzles) with 17 rai for sale – Mittraphap Rd, Phon, Khon Kaen" },
   "29658177817121763": { title: "Bangchak gas station for sale – Nakhon Sawan" },
   // Province not stated; ถนนประชาอุทิศ with CJ and ตลาดยิ่งรวย points to Bangkok.
   "29646388318300713": { title: "Land leased to a PT gas station (21 years left) for sale – Pracha Uthit Rd (Bangkok, inferred)", province_status: "estimated" },
+  "29852165064389703": { title: "Roadside land for sale – Wang Samakkhi, Phon Thong, Roi Et", district: "โพนทอง", subdistrict: "วังสามัคคี" },
+  "29847907701482106": { title: "PTT gas station for sale (6 rai) – Nakhon Pathom (district not stated)" },
+  "29643325751940303": { title: "Former gas station land for sale or lease – Wang Krachae, Mueang Trat", district: "เมืองตราด", subdistrict: "วังกระแจะ" },
+  "29567508769522002": { title: "Land for sale – Korat ring road 290, Nakhon Ratchasima (district not stated)" },
+  "29544946405111572": { title: "LPG bottling business with land for sale – Mueang Nakhon Si Thammarat", district: "เมืองนครศรีธรรมราช" },
+  // "ใกล้ อ.โนนสูง (9 กม.)" is a distance, not a district, so it must not be geocoded.
+  "29524989900440556": { title: "Land with warehouse for sale – Mittraphap Rd km 184, Nakhon Ratchasima", district: null, location_text: "9 km from Non Sung district, Mittraphap km 184" },
+  "29514933034779576": { title: "Roadside land for sale – Hwy 24, Non Daeng, Nakhon Ratchasima", district: "โนนแดง", subdistrict: "โนนแดง" },
+  "29500142642925282": { title: "PT gas station with land for sale – Uttaradit (district not stated)" },
+  "29515312988074914": { title: "Beachfront land for sale – Klai, Tha Sala, Nakhon Si Thammarat", district: "ท่าศาลา", subdistrict: "กลาย" },
+  "29496976806575199": { title: "Land near the sea for sale – Sao Phao, Sichon, Nakhon Si Thammarat", district: "สิชล", subdistrict: "เสาเภา" },
+  "29486823987590481": { title: "Land with an LPG station for sale or lease – Khlong Sam Wa, Bangkok", district: "คลองสามวา" },
+  "29477420731864140": { title: "Orchard land for sale – Khao Kaeo, Lan Saka, Nakhon Si Thammarat", district: "ลานสกา", subdistrict: "เขาแก้ว" },
+  "29464843883121825": { title: "Land with a leased PT station for sale – near Ubon Ratchathani University" },
+  "29457550760517804": { title: "Beachfront resort with land for sale – Tha Sala, Nakhon Si Thammarat", district: "ท่าศาลา" },
 };
 
 // Posts joined by hand (same listing, not marked as a repost in the capture).
@@ -132,6 +173,60 @@ function firstValue(posts, key) {
   return null;
 }
 
+/** Corrections from any post in the group. Newer posts override older ones. */
+function factsFor(posts) {
+  let merged = {};
+  for (const p of [...posts].reverse()) {
+    const facts = POST_FACTS[facebookPostId(p.permalink)];
+    if (facts) merged = { ...merged, ...facts };
+  }
+  return merged;
+}
+
+function hasFact(facts, key) {
+  return Object.prototype.hasOwnProperty.call(facts, key);
+}
+
+/** A district/subdistrict name that Nominatim can centroid. Distances and English asides are not. */
+function usableAdmin(value) {
+  const s = cleanThai(value);
+  if (!s) return null;
+  if (/^[A-Za-z]/.test(s)) return null;
+  if (/ใกล้|กม\.?|กิโล|\bkm\b|\d/i.test(s)) return null;
+  return s;
+}
+
+function adminField(facts, key, posts) {
+  if (hasFact(facts, key)) return cleanThai(facts[key]);
+  return usableAdmin(firstValue(posts, key));
+}
+
+function namedPlace(posts) {
+  for (const p of posts) {
+    const m = String(p.note || "").match(/here named\s+([^;)]+)/i);
+    if (m) return m[1].replace(/\s+/g, " ").trim();
+  }
+  return null;
+}
+
+function noteAdditions(posts) {
+  const extras = [];
+  for (const p of posts) {
+    const adds = String(p.note || "").match(/(?:^|;)\s*adds(?:\s+details)?:\s*(.+)$/i);
+    if (adds) extras.push(adds[1].trim());
+  }
+  return extras;
+}
+
+/** "frontage 109 m now" in a capture note is the frontage to keep. */
+function notedFrontage(posts) {
+  for (const p of posts) {
+    const m = String(p.note || "").match(/frontage\s+(\d+(?:\.\d+)?)\s*m\s+now/i);
+    if (m) return Number(m[1]);
+  }
+  return null;
+}
+
 function parseFrontage(text) {
   const m = String(text || "").match(/(~|up to\s*)?(\d+(?:\.\d+)?)\s*m\b/i);
   if (!m) return null;
@@ -152,7 +247,8 @@ function describe(posts) {
     if (clean && !texts.some((t) => t === clean || t.includes(clean))) texts.push(clean);
     if (texts.length >= 2) break;
   }
-  const description = redactPersonalData(texts.map((t, i) => (i === 0 ? t : `Also posted: ${t}`)).join("\n\n"));
+  const extras = noteAdditions(posts).map((t) => `Also noted: ${t}`);
+  const description = redactPersonalData([...texts.map((t, i) => (i === 0 ? t : `Also posted: ${t}`)), ...extras].filter(Boolean).join("\n\n"));
   return { description, notes: [...notes] };
 }
 
@@ -196,7 +292,9 @@ async function locate(rec, { cache, enabled }) {
         ? "The post names no province, so no approximate pin was added."
         : rec.province_status === "estimated"
           ? "The post names a road but no district or province, so no approximate pin was added."
-          : "The post names only the province. Province-only addresses are not geocoded (same rule as other sources).",
+          : rec.road
+            ? "The post names a road but no district or subdistrict, so no approximate pin was added."
+            : "The post names only the province. Province-only addresses are not geocoded (same rule as other sources).",
     };
   }
   for (const query of geocodeQueries({ ...rec, provinceThName })) {
@@ -229,23 +327,34 @@ async function main() {
     console.error("Usage: node scripts/build-facebook-listings.mjs capture.json [...] [--out file] [--geocode-cache file] [--no-geocode]");
     process.exit(2);
   }
-  const posts = args.inputs.flatMap((f) => JSON.parse(fs.readFileSync(f, "utf8")));
+  const loaded = args.inputs.flatMap((f) => JSON.parse(fs.readFileSync(f, "utf8")));
+  const byPermalink = new Map();
+  for (const post of loaded) {
+    const key = canonicalFacebookPermalink(post.permalink);
+    const prev = byPermalink.get(key);
+    if (!prev || (post.full_text && !prev.full_text)) byPermalink.set(key, post);
+  }
+  const posts = [...byPermalink.values()];
   const cache = args.cache && fs.existsSync(args.cache) ? JSON.parse(fs.readFileSync(args.cache, "utf8")) : {};
 
-  const groups = groupReposts(posts, { groupId: GROUP.id, extraLinks: EXTRA_LINKS });
+  const groups = groupReposts(posts, { groupId: PRIMARY_GROUP_ID, extraLinks: EXTRA_LINKS });
   const listings = [];
   const dropped = [];
 
   for (const { primary, posts: groupPosts } of groups) {
     const pid = facebookPostId(primary.permalink);
-    const facts = POST_FACTS[pid] || {};
+    const facts = factsFor(groupPosts);
     const provTh = provinceTh(facts.province_th || firstValue(groupPosts, "province"));
     const deal = parseFacebookDealType(firstValue(groupPosts, "deal_type"), groupPosts.map((p) => p.full_text || "").join(" "));
     const sizeText = firstValue(groupPosts, "land_size");
     const area = parseFacebookLandSize(sizeText);
     const prices = priceHistory(groupPosts);
     const latest = prices.latest;
-    const frontage = parseFrontage(firstValue(groupPosts, "frontage"));
+    const statedFrontage = parseFrontage(firstValue(groupPosts, "frontage"));
+    const updatedFrontage = notedFrontage(groupPosts);
+    const frontage = updatedFrontage != null
+      ? { value: updatedFrontage, approximate: false, upTo: false }
+      : statedFrontage;
     const { description, notes } = describe(groupPosts);
 
     let price = { total: null, total_status: "unavailable", per_rai: null, lease_monthly: null, negotiable: false, raw: null };
@@ -256,6 +365,7 @@ async function main() {
         price.total_status = "estimated";
         price.total_note = `${price.per_rai.toLocaleString("en-US")} THB/rai stated × ${area.rai} rai stated = estimated total; the seller did not state a total.`;
       }
+      if (groupPosts.some((p) => /negotiable|offers|ต่อรอง|เสนอ/i.test(String(p.price || "")))) price.negotiable = true;
     } else {
       const rawPrice = firstValue(groupPosts, "price");
       price.raw = rawPrice;
@@ -271,7 +381,7 @@ async function main() {
       first_seen_date: groupPosts[groupPosts.length - 1].post_date_iso || null,
       repost_urls: groupPosts.slice(1).map((p) => canonicalFacebookPermalink(p.permalink)),
       captured_on: firstValue(groupPosts, "captured_on"),
-      group: GROUP,
+      group: groupFromPermalink(primary.permalink),
       title: redactPersonalData(facts.title || `${firstValue(groupPosts, "property_type") || "Listing"} – ${provTh || "location not stated"}`),
       description,
       capture_notes: notes,
@@ -281,20 +391,25 @@ async function main() {
       province_th: provTh,
       province_en: provTh ? PROVINCES[provTh] || null : null,
       province_status: provTh ? facts.province_status || "verified" : "unavailable",
-      district: cleanThai(facts.district || firstValue(groupPosts, "district")),
-      subdistrict: cleanThai(facts.subdistrict || firstValue(groupPosts, "subdistrict")),
+      district: adminField(facts, "district", groupPosts),
+      subdistrict: adminField(facts, "subdistrict", groupPosts),
       road: firstValue(groupPosts, "road"),
-      location_text: facts.location_text || firstValue(groupPosts, "location") || firstValue(groupPosts, "region"),
+      location_text: facts.location_text || firstValue(groupPosts, "location") || firstValue(groupPosts, "region") || namedPlace(groupPosts),
       area: area ? { ...area, raw: sizeText } : null,
       frontage_m: frontage ? frontage.value : null,
-      frontage_note: frontage ? (frontage.approximate ? "Approximate frontage stated in the post." : frontage.upTo ? "Post says frontage is up to this width." : "Frontage stated in the post.") : null,
+      frontage_note: frontage
+        ? (updatedFrontage != null && statedFrontage && statedFrontage.value !== updatedFrontage
+          ? `A repost states ${updatedFrontage} m as the current frontage. The newest post says ${statedFrontage.value} m.`
+          : frontage.approximate
+            ? "Approximate frontage stated in the post."
+            : frontage.upTo
+              ? "Post says frontage is up to this width."
+              : "Frontage stated in the post.")
+        : null,
       price,
       price_history: prices.rows.map((r) => ({ date: r.date, post_url: r.permalink, text: r.text })),
       price_changed: prices.changed,
     };
-    // District names in English captures (e.g. "Si Sawat") are replaced via POST_FACTS.
-    if (rec.district && /^[A-Za-z]/.test(rec.district) && !facts.district) rec.district = null;
-
     rec.location = await locate(rec, { cache, enabled: args.geocode });
     rec.data_points = {
       price: dataPoint(price.total != null ? price.total_status : price.lease_monthly != null ? "verified" : "unavailable"),
@@ -335,9 +450,10 @@ async function main() {
     meta: {
       source: FACEBOOK_SOURCE,
       source_id: FACEBOOK_SOURCE_ID,
-      group: GROUP,
+      group: GROUPS[PRIMARY_GROUP_ID],
+      groups: Object.values(GROUPS),
       kind: "one-off manual snapshot",
-      method: "Posts read by hand from a public Facebook group in a signed-in browser, read only (no likes, comments, messages or joins). No automated scraping; GitHub Actions does not contact Facebook.",
+      method: "Posts read by hand from public Facebook groups in a signed-in browser, read only (no likes, comments, messages or joins). No automated scraping; GitHub Actions does not contact Facebook.",
       privacy: "No poster names, phone numbers, LINE IDs, emails, profile links or photos are stored. Post text is scanned and redacted for Thai phone numbers, LINE IDs and emails.",
       location_method: "Approximate pins only: Nominatim (OpenStreetMap) centroid of the subdistrict or district named in the post, 1 request per second. Province-only posts get no pin.",
       captured_on: posts.map((p) => p.captured_on).filter(Boolean).sort().pop() || null,
