@@ -179,8 +179,19 @@ input[type="range"] { accent-color: var(--accent); width: 100%; }
 .chip.on { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
 .weight { margin-bottom: 8px; }
 .weight .top { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-dim); }
-.sidebar-footer { padding: 10px 14px; border-top: 1px solid var(--line); display: flex; gap: 6px; }
-.sidebar-footer .text-btn { flex: 1; justify-content: center; }
+.sidebar-footer { padding: 10px 14px; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 6px; }
+.sidebar-footer .text-btn {
+  flex: 1 1 calc(50% - 6px);
+  justify-content: center;
+  min-width: 0;
+  height: auto;
+  min-height: 34px;
+  padding: 6px 8px;
+  white-space: normal;
+  text-align: center;
+  line-height: 1.25;
+}
+.sidebar-footer #btn-reset { flex-basis: 100%; }
 
 /* Map */
 .map-wrap { flex: 1; position: relative; min-width: 0; }

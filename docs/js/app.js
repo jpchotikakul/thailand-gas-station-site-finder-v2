@@ -40,6 +40,7 @@
       weights_help: "Drag to change emphasis. Weights are renormalised to 100. Factor scores stay the same; only the overall total changes.",
       reset_weights: "Reset default weights", reset: "Reset filters",
       export: "Export shortlist CSV",
+      export_xlsx: "Export Excel",
       leg_title: "Colour = suitability score",
       leg_high: "High potential (70+)", leg_med: "Medium (45–69)", leg_low: "Low (under 45)",
       leg_unmap: "Score unavailable", leg_cluster: "Cluster = count + score mix",
@@ -83,6 +84,7 @@
       weights_help: "ปรับน้ำหนักแล้วระบบจะปรับให้รวม 100 คะแนนย่อยไม่เปลี่ยน มีผลเฉพาะคะแนนรวม",
       reset_weights: "คืนค่าน้ำหนักตั้งต้น", reset: "ล้างตัวกรอง",
       export: "ส่งออกรายการที่บันทึก (CSV)",
+      export_xlsx: "ส่งออก Excel",
       leg_title: "สี = คะแนนความเหมาะสม",
       leg_high: "ศักยภาพสูง (70+)", leg_med: "ปานกลาง (45–69)", leg_low: "ต่ำ (ต่ำกว่า 45)",
       leg_unmap: "ยังไม่มีคะแนน", leg_cluster: "กลุ่มหมุด = จำนวน + สัดส่วนคะแนน",
@@ -1688,29 +1690,77 @@
     $("compare-modal").classList.add("open");
   }
 
-  function exportCsv() {
-    const recs = [...shortlist].map((id) => DATA.listings.find((r) => r.id === id)).filter(Boolean);
-    const source = recs.length ? recs : filtered();
-    const cols = ["id","listing_type","title","province","district","subdistrict","score","band","completeness","price_thb","lease_price_thb","price_per_rai","lease_price_per_rai","area_rai","frontage_m","road","road_type","traffic_band","comp_1km","comp_3km","comp_5km","comp_10km","lat","lon","coord_status","source","source_url","quality_flags","seller"];
-    const lines = [cols.join(",")];
-    source.forEach((r) => {
-      const s = scored(r);
-      const c = coordsOf(r);
-      const row = [
-        r.id, ListingHelpers.listingTypeOf(r), r.title, r.province, r.district, r.subdistrict, s.overall, s.band, s.completeness,
-        val(r.price_thb), val(r.lease_price_thb), val(r.price_per_rai), val(r.lease_price_per_rai), val(r.area_rai), val(r.frontage_m),
-        val(r.road?.name), val(r.road?.highway), r.traffic_potential?.band,
-        r.competitors?.km1?.count, r.competitors?.km3?.count, r.competitors?.km5?.count, r.competitors?.km10?.count,
-        c ? c.lat : "", c ? c.lon : "", statusOf(r.coordinates), r.source, r.source_url,
-        ListingHelpers.qualityFlags(r).join("|"), val(r.seller_name),
-      ].map((x) => `"${String(x ?? "").replace(/"/g, '""')}"`);
-      lines.push(row.join(","));
+  // Pinned the same way as Leaflet (unpkg + exact version). Fetched on the first Excel click.
+  const XLSX_URL = "https://unpkg.com/xlsx@0.18.5/dist/xlsx.full.min.js";
+  let xlsxPromise = null;
+
+  function loadXlsx() {
+    if (window.XLSX) return Promise.resolve(window.XLSX);
+    if (xlsxPromise) return xlsxPromise;
+    xlsxPromise = new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+      script.src = XLSX_URL;
+      script.async = true;
+      script.onload = () => {
+        if (window.XLSX) resolve(window.XLSX);
+        else reject(new Error("Excel library loaded without XLSX"));
+      };
+      script.onerror = () => {
+        xlsxPromise = null;
+        script.remove();
+        reject(new Error("Could not load Excel library"));
+      };
+      document.head.appendChild(script);
     });
-    const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8" });
+    return xlsxPromise;
+  }
+
+  function exportRecords() {
+    const recs = [...shortlist].map((id) => DATA.listings.find((r) => r.id === id)).filter(Boolean);
+    return recs.length ? recs : filtered();
+  }
+
+  function buildExportRows(records) {
+    return records.map((r) => ExportRows.listingExportRow(r, {
+      score: scored(r),
+      listingType: ListingHelpers.listingTypeOf(r),
+      qualityFlags: ListingHelpers.qualityFlags(r),
+    }));
+  }
+
+  function exportCsv() {
+    const csv = ExportRows.toCsv(buildExportRows(exportRecords()));
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
     a.download = "gas-station-sites-shortlist.csv";
     a.click();
+  }
+
+  async function exportXlsx() {
+    const btn = $("btn-export-xlsx");
+    if (btn) btn.disabled = true;
+    try {
+      const XLSX = await loadXlsx();
+      const model = ExportRows.exportSheetModel(buildExportRows(exportRecords()));
+      const ws = XLSX.utils.aoa_to_sheet(model.aoa);
+      model.links.forEach((link) => {
+        const addr = XLSX.utils.encode_cell({ r: link.r, c: link.c });
+        if (!ws[addr]) return;
+        const hyperlink = { Target: link.target };
+        if (link.tooltip) hyperlink.Tooltip = link.tooltip;
+        ws[addr].l = hyperlink;
+      });
+      ws["!cols"] = model.cols;
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Shortlist");
+      XLSX.writeFile(wb, "gas-station-sites-shortlist.xlsx");
+    } catch (err) {
+      console.error(err);
+      window.alert("Could not export Excel. Check your connection and try again.");
+    } finally {
+      if (btn) btn.disabled = false;
+    }
   }
 
   /* ---------- populate & apply ---------- */
@@ -1918,6 +1968,8 @@
     });
     $("btn-reset-weights").addEventListener("click", () => { weights = { ...SiteScore.DEFAULT_WEIGHTS }; renderWeights(); apply(); if (selectedId) renderDetail(DATA.listings.find((r) => r.id === selectedId)); });
     $("btn-export").addEventListener("click", exportCsv);
+    const exportXlsxBtn = $("btn-export-xlsx");
+    if (exportXlsxBtn) exportXlsxBtn.addEventListener("click", () => { exportXlsx(); });
     $("btn-compare").addEventListener("click", openCompare);
     $("btn-close-compare").addEventListener("click", () => $("compare-modal").classList.remove("open"));
     $("compare-modal").addEventListener("click", (e) => { if (e.target.id === "compare-modal") $("compare-modal").classList.remove("open"); });
